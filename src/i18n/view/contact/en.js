@@ -1,13 +1,13 @@
 export default {
   meta: {
     title: 'Contact | Robson Júnior',
-    description: 'Get in touch with Robson Júnior about product, the edge, AI, talks or projects.'
+    description: 'Got a project, an idea or a talk invitation? Get in touch with Robson Júnior, Product Engineer at Azion.'
   },
   id: 'contact',
   intro: {
     index: 'Contact',
     statement: "Let's talk.",
-    summary: 'About product, the edge, AI, a talk invitation or a project. Write through the form or find me on social media.',
+    summary: 'Got a project, an idea or a talk invitation? Tell me through the form or reach out on social media.',
     meta: ['porto alegre, rs', 'brazil'],
     links: ['linkedin', 'github', 'speakerdeck', 'instagram', 'twitter']
   },

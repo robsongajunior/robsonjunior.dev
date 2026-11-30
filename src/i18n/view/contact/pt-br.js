@@ -1,13 +1,13 @@
 export default {
   meta: {
     title: 'Contato | Robson Júnior',
-    description: 'Fale com Robson Júnior sobre produto, edge, IA, palestras ou projetos.'
+    description: 'Tem um projeto, uma ideia ou um convite para palestra? Fale com Robson Júnior, Product Engineer na Azion.'
   },
   id: 'contato',
   intro: {
     index: 'Contato',
     statement: 'Vamos conversar.',
-    summary: 'Sobre produto, edge, IA, um convite para palestra ou um projeto. Escreva pelo formulário ou me encontre nas redes.',
+    summary: 'Tem um projeto, uma ideia ou um convite para palestra? Me conta pelo formulário ou chama nas redes.',
     meta: ['porto alegre, rs', 'brasil'],
     links: ['linkedin', 'github', 'speakerdeck', 'instagram', 'twitter']
   },
