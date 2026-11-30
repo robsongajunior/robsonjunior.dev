@@ -4,7 +4,8 @@
 
 <p align="center">
     <img
-        src="./public/static/images/pages/ogimage-default.png"
+        src="./doc/img/home.png"
+        alt="robsonjunior.dev home: ROBSON JÚNIOR over the hooded figure typing illustration"
         width="1200px"
     />
 </p>
