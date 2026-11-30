@@ -25,7 +25,7 @@ E não só a cara do quadro. Eu queria trazer de volta algumas coisas do **Roads
 
 Até hoje, quem abria o robsonjunior.dev encontrava uma tela preta, o slogan "BORN TO BUILD AND DELIVER" em letras 3D cinza e um convite: "Pressione ⌘ k para começar". Era uma paleta de comandos. O menu tinha Home, Blog, Entregas, Github, Sobre e Palestras.
 
-![Home antiga no desktop: tela preta com o slogan BORN TO BUILD AND DELIVER em letras 3D cinza e a instrução para pressionar Command K](/static/uploads/blog/pt-br/o-retorno/antes-home-pagina.webp)
+![Home antiga no desktop: tela preta com o slogan BORN TO BUILD AND DELIVER em letras 3D cinza e a instrução para pressionar Command K](/static/uploads/blog/pt-br/o-retorno/antes-home-pagina.webp "mac")
 
 Era isso. E o blog estava parado.
 
@@ -33,31 +33,31 @@ Era isso. E o blog estava parado.
 
 A home nova abre com a cena do quadro. O nome vem em tipografia condensada enorme, "ROBSON JÚNIOR", com "porto alegre, rs · desde 2014" logo acima e uma linha que resume onde estou: Product Engineer na Azion Technologies. Produto na cabeça, engenharia nas mãos. Edge, IA e open source.
 
-![Home nova no desktop, página inteira: a cena do quadro com o nome ROBSON JÚNIOR, o bloco com sobre, destaque e posts recentes, o slogan BORN TO BUILD AND DELIVER em letras gigantes e os links de contato](/static/uploads/blog/pt-br/o-retorno/depois-home-pagina.webp)
+![Home nova no desktop, página inteira: a cena do quadro com o nome ROBSON JÚNIOR, o bloco com sobre, destaque e posts recentes, o slogan BORN TO BUILD AND DELIVER em letras gigantes e os links de contato](/static/uploads/blog/pt-br/o-retorno/depois-home-pagina.webp "mac")
 
 A ilustração não é uma imagem chapada. Ela foi separada em camadas (fundo, meio e frente) que se movem em canvas. É o quadro ganhando um pouco de profundidade na tela.
 
 No celular, a mesma ideia precisou caber em outra proporção:
 
-![Home antiga no celular: tela preta com o slogan em letras 3D](/static/uploads/blog/pt-br/o-retorno/antes-home-mobile.webp)
+![Home antiga no celular: tela preta com o slogan em letras 3D](/static/uploads/blog/pt-br/o-retorno/antes-home-mobile.webp "phone")
 
-![Home nova no celular: a cena ilustrada com o nome em destaque](/static/uploads/blog/pt-br/o-retorno/depois-home-mobile.webp)
+![Home nova no celular, página inteira: a cena ilustrada com o nome em destaque, o bloco com sobre, destaque e posts recentes, o slogan e os links de contato](/static/uploads/blog/pt-br/o-retorno/depois-home-mobile.webp "phone")
 
 As outras páginas seguiram o mesmo caminho. Home, [sobre](/pt-br/sobre/), [palestras](/pt-br/palestras/), blog, entregas e [contato](/pt-br/contato/) viraram páginas editoriais, cada uma com seu tema. A Sobre, por exemplo, tem a própria cena ilustrada.
 
-![Página Sobre antiga no desktop: foto, título BUILD, DELIVER AND REPEAT e a bio](/static/uploads/blog/pt-br/o-retorno/antes-sobre-desktop.webp)
+![Página Sobre antiga no desktop, página inteira: foto, título BUILD, DELIVER AND REPEAT, a bio, as últimas entregas e as últimas palestras](/static/uploads/blog/pt-br/o-retorno/antes-sobre-pagina.webp "mac")
 
-![Página Sobre nova no desktop: cena ilustrada em tons de ciano com o título PRODUCT ENGINEER](/static/uploads/blog/pt-br/o-retorno/depois-sobre-desktop.webp)
+![Página Sobre nova no desktop, página inteira: cena ilustrada em tons de ciano com o título PRODUCT ENGINEER, a apresentação, a trajetória, o slogan BUILD, DELIVER AND REPEAT e as palestras](/static/uploads/blog/pt-br/o-retorno/depois-sobre-pagina.webp "mac")
 
-![Página de palestras antiga no desktop](/static/uploads/blog/pt-br/o-retorno/antes-palestras-desktop.webp)
+![Página de palestras antiga no desktop, página inteira](/static/uploads/blog/pt-br/o-retorno/antes-palestras-pagina.webp "mac")
 
-![Página de palestras nova no desktop, no layout editorial do site novo](/static/uploads/blog/pt-br/o-retorno/depois-palestras-desktop.webp)
+![Página de palestras nova no desktop, página inteira, no layout editorial do site novo](/static/uploads/blog/pt-br/o-retorno/depois-palestras-pagina.webp "mac")
 
 As entregas, os projetos em que trabalhei, também ganharam o layout novo:
 
-![Página de entregas antiga no desktop: o Azion Webkit Storybook em destaque, com imagem e descrição](/static/uploads/blog/pt-br/o-retorno/antes-entregas-desktop.webp)
+![Página de entregas antiga no desktop, página inteira: o Azion Webkit Storybook em destaque, com imagem e descrição, e as outras entregas abaixo](/static/uploads/blog/pt-br/o-retorno/antes-entregas-pagina.webp "mac")
 
-![Página de entregas nova no desktop, no layout editorial do site novo](/static/uploads/blog/pt-br/o-retorno/depois-entregas-desktop.webp)
+![Página de entregas nova no desktop, página inteira, no layout editorial do site novo](/static/uploads/blog/pt-br/o-retorno/depois-entregas-pagina.webp "mac")
 
 Alguns detalhes que ninguém pede, mas que eu queria: o favicon "RJR" acompanha o tema de cada página, e um brilho suave segue o cursor. A página de contato, que antes dava 404, agora existe e tem formulário. O inglês ficou reduzido por enquanto a home, about e contact.
 
@@ -99,15 +99,15 @@ Para garantir que nada quebrou pelo caminho, conferi que todas as URLs, o texto 
 
 A listagem do blog carregava imagens de miro.medium.com e de robsongajunior.github.io, e os posts eram resumos com link para o Medium. Conteúdo meu, servido por terceiros. Agora os textos e as imagens vivem no próprio repositório. Aproveitei para revisar os posts em português e organizar as categorias.
 
-![Listagem antiga do blog no desktop, página inteira](/static/uploads/blog/pt-br/o-retorno/antes-blog-pagina.webp)
+![Listagem antiga do blog no desktop, página inteira](/static/uploads/blog/pt-br/o-retorno/antes-blog-pagina.webp "mac")
 
-![Listagem nova do blog no desktop, página inteira, com os posts organizados por ano e servidos pelo próprio site](/static/uploads/blog/pt-br/o-retorno/depois-blog-pagina.webp)
+![Listagem nova do blog no desktop, página inteira, com os posts organizados por ano e servidos pelo próprio site](/static/uploads/blog/pt-br/o-retorno/depois-blog-pagina.webp "mac")
 
 A diferença fica clara na página de leitura. O post antigo tinha dois parágrafos e um link; o novo tem o texto inteiro:
 
-![Post antigo no desktop, página inteira: imagem, título Nginx + SSI & Front-End, dois parágrafos e um link para ler o artigo completo no Medium](/static/uploads/blog/pt-br/o-retorno/antes-post-pagina.webp)
+![Post antigo no desktop, página inteira: imagem, título Nginx + SSI & Front-End, dois parágrafos e um link para ler o artigo completo no Medium](/static/uploads/blog/pt-br/o-retorno/antes-post-pagina.webp "mac")
 
-![O mesmo post no site novo, página inteira: o texto completo, com diagramas, blocos de código, sumário lateral e artigos relacionados](/static/uploads/blog/pt-br/o-retorno/depois-post-pagina.webp)
+![O mesmo post no site novo, página inteira: o texto completo, com diagramas, blocos de código, sumário lateral e artigos relacionados](/static/uploads/blog/pt-br/o-retorno/depois-post-pagina.webp "mac")
 
 ### SEO e descoberta
 
@@ -143,4 +143,4 @@ E se você for um agente lendo a versão em Markdown: seja bem-vindo também.
 
 ---
 
-*Atualizado em 30 de novembro de 2026: entrou a foto do quadro, as comparações da home, do blog e do post agora mostram as páginas inteiras, e entrou a comparação da página de entregas.*
+*Atualizado em 30 de novembro de 2026: entrou a foto do quadro, todas as comparações agora mostram as páginas inteiras, em molduras de monitor e de celular que rolam sozinhas, e entrou a comparação da página de entregas.*

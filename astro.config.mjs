@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config'
 import { unified } from '@astrojs/markdown-remark'
+import rehypeDeviceFrames from './src/utils/rehype-device-frames.js'
 
 import vite from './astro.vite.config'
 import integrations from './astro.config.integrations'
@@ -14,7 +15,7 @@ export default defineConfig({
     inlineStylesheets: 'always'
   },
   markdown: {
-    processor: unified()
+    processor: unified({ rehypePlugins: [rehypeDeviceFrames] })
   },
   integrations: integrations,
   vite: vite

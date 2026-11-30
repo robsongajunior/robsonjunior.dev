@@ -526,6 +526,163 @@ p {
   font-size: 12px;
   color: var(--mute);
 }
+.post-prose .device {
+  margin: 2.25em auto 0;
+}
+.post-prose .device + * {
+  margin-top: 2em;
+}
+.post-prose .device img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  border: 0;
+}
+.device-body {
+  position: relative;
+}
+.device-screen {
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  aspect-ratio: var(--screen-w) / var(--screen-h);
+  background: #000;
+}
+.device.is-scrolling .device-screen {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4a4f transparent;
+}
+.device-screen:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.device--mac {
+  --screen-w: 1440;
+  --screen-h: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.device--mac .device-body {
+  width: 100%;
+  padding: clamp(6px, 1.4%, 12px);
+  background: #0c0c0d;
+  border: 1px solid #2c2d30;
+  border-radius: clamp(8px, 1.6%, 16px);
+  box-shadow:
+    inset 0 0 0 1px #000,
+    0 24px 48px -24px rgb(0 0 0 / 0.8);
+}
+.device-window {
+  overflow: hidden;
+  border-radius: 6px;
+  background: #000;
+}
+.device-bar {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 2fr) 1fr;
+  align-items: center;
+  height: clamp(20px, 3.4vw, 30px);
+  padding: 0 10px;
+  background: #2a2a2c;
+  border-bottom: 1px solid #151516;
+}
+.device-dots {
+  display: flex;
+  gap: clamp(4px, 0.6vw, 7px);
+}
+.device-dots i {
+  width: clamp(7px, 1vw, 11px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.device-dots i:nth-child(2) {
+  background: #febc2e;
+}
+.device-dots i:nth-child(3) {
+  background: #28c840;
+}
+.device-url {
+  justify-self: center;
+  width: 100%;
+  max-width: 280px;
+  overflow: hidden;
+  padding: 2px 10px;
+  font-family: var(--mono);
+  font-size: clamp(9px, 1.2vw, 11px);
+  line-height: 1.5;
+  color: #9d9da3;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #1b1b1d;
+  border-radius: 6px;
+}
+.device-neck {
+  width: 18%;
+  height: clamp(22px, 5vw, 52px);
+  background: linear-gradient(90deg, #8d9095, #d4d6da 30%, #c3c5c9 70%, #8a8d92);
+  clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+}
+.device-foot {
+  width: 32%;
+  height: clamp(5px, 0.9vw, 9px);
+  background: linear-gradient(180deg, #d9dbde, #9b9ea3);
+  border-radius: 2px 2px 6px 6px;
+  box-shadow: 0 10px 20px -8px rgb(0 0 0 / 0.9);
+}
+
+.device--phone {
+  --screen-w: 390;
+  --screen-h: 844;
+  width: min(300px, 74%);
+}
+.device--phone .device-body {
+  padding: 3.4%;
+  background: #0b0b0c;
+  border: 2px solid #3b3b3f;
+  border-radius: 15% / 7%;
+  box-shadow:
+    inset 0 0 0 1px #000,
+    0 24px 48px -24px rgb(0 0 0 / 0.8);
+}
+.device--phone .device-body::before,
+.device--phone .device-body::after {
+  content: '';
+  position: absolute;
+  width: 3px;
+  background: #3b3b3f;
+  border-radius: 2px;
+}
+.device--phone .device-body::before {
+  top: 22%;
+  left: -5px;
+  height: 14%;
+}
+.device--phone .device-body::after {
+  top: 26%;
+  right: -5px;
+  height: 18%;
+}
+.device--phone .device-screen {
+  border-radius: 12% / 5.6%;
+}
+.device-island {
+  position: absolute;
+  z-index: 1;
+  top: 2.6%;
+  left: 50%;
+  width: 30%;
+  aspect-ratio: 3.4;
+  background: #000;
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
 .post-prose hr {
   margin: 2.5em 0;
   border: 0;
