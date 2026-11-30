@@ -34,6 +34,8 @@ jobs:
 
       - name: build
         run: npm run build
+        env:
+          WEB3FORMS_KEY: ${{ secrets.WEB3FORMS_KEY }}
 
       - name: initial prepare to publish
         run: rm -rf .nvmrc .npmrc pnpm-lock.yaml .astro .github node_modules src .editorconfig .gitignore astro.config.ts LICENSE package-lock.json package.json README.md tsconfig.json public
