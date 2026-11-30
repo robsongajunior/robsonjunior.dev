@@ -21,8 +21,8 @@ const page = contact[lang]
 const common = shared[lang]
 const links = page.intro.links.map((key) => common.social[key])
 
-const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? ''
-if (!accessKey) console.warn('[contact] PUBLIC_WEB3FORMS_KEY is not set: the form will not deliver messages')
+const accessKey = import.meta.env.WEB3FORMS_KEY ?? ''
+if (!accessKey) console.warn('[contact] WEB3FORMS_KEY is not set: the form will not deliver messages')
 ---
 
 <Layout lang={lang} alternates={pageAlternates('contact')} title={page.meta.title} description={page.meta.description} theme="amber">
