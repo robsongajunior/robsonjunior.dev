@@ -93,6 +93,13 @@ html[data-theme] body {
   font-size: 17px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+html[data-theme] body > main {
+  flex: 1 0 auto;
 }
 a {
   color: inherit;
