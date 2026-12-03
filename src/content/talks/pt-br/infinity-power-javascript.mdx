@@ -1,38 +1,59 @@
 ---
 title: 'Infinity Power: os 20 anos do JavaScript'
-meta_description: 'No EATI 2015, em Frederico Westphalen: de onde veio o JavaScript, por que ele ficou tão poderoso e o que dava para fazer com ele no browser, no servidor e até em robôs.'
-summary: 'Os 20 anos do JavaScript em 2015: de onde ele veio e por que ficou tão poderoso, com live code no browser e no servidor.'
+meta_description: 'Os 20 anos do JavaScript em 2015: de onde veio o monstro que nasceu como Mocha e por que ele ficou tão poderoso, com live code no client-side, no server-side e no banco de dados.'
+summary: 'Os 20 anos do JavaScript em 2015: de onde ele veio e por que ficou tão poderoso, com live code no client-side, no server-side e no banco.'
 meta_robots: 'index, follow'
 categories: ['javascript', 'node']
-event: 'EATI'
+event: 'Tchê Linux Santa Maria e EATI'
 
-date: 'Nov 09 2015'
+date: 'Nov 12 2015'
 dateUpdate: 'Dec 03 2026'
 
-heroImage: ''
-heroAltImage: ''
+heroImage: '/static/images/talks/infinity-power/2015/cover.jpg'
+heroAltImage: 'Slide de capa: #InfinityPower'
 ---
 
-Em 2015, o JavaScript fazia 20 anos. Era a desculpa perfeita para a palestra que levei ao **EATI**, o Encontro Anual de Tecnologia da Informação, em Frederico Westphalen: mostrar de um jeito simples o quanto a linguagem tinha evoluído e por que ela é tão poderosa, única e revolucionária para a web.
+> Há 20 anos atrás nascia um monstro. Ele se chamava Mocha e, com o tempo, tornou-se o grandioso JavaScript.
 
-O nome era **Infinity Power**. A estrutura, com as demos que rodei ao vivo, está no repositório [talks-draft](https://github.com/robsongajunior/talks-draft/tree/master/05-eati).
+Era assim que a descrição da palestra começava. Em 2015, o JavaScript fazia 20 anos, e essa foi a desculpa para o **Infinity Power**, que levei ao **Tchê Linux**, em Santa Maria, e ao **EATI**, em Frederico Westphalen.
 
-## De onde veio
+A ideia era explicar o nome: como uma linguagem feita em 10 dias virou uma das que mais evoluíram e que mais gente estava aprendendo. E, como prova, fazer live code para apresentar esse monstro e mostrar que dá para fazer coisas grandes de um jeito muito simples.
 
-A história que abria a palestra:
+## 20 anos atrás nascia um monstro
 
-- **Maio de 1995**: Brendan Eich, então na Netscape, cria a primeira versão da linguagem em 10 dias.
-- Ela nasce como **Mocha**, vira **LiveScript** em setembro de 1995 e, em dezembro, ganha o nome **JavaScript**, licenciado da Sun.
-- **1996–1997**: a linguagem vai para a ECMA e vira padrão, o ECMAScript.
-- **2009**: chega o **Node.js**, e o JavaScript sai do browser.
+A história, slide a slide:
 
-E 2015 não foi só aniversário. Foi o ano do ES2015 (o famoso ES6), a maior atualização da linguagem até então. Quem estava na plateia estava vendo a linguagem mudar de patamar.
+- **1995, maio, 10 dias**: Brendan Eich, então na Netscape, cria a primeira versão da linguagem.
+- Ela nasce como **Mocha**, vira **LiveScript** em setembro de 1995 e, em dezembro, ganha o nome **JavaScript**, licenciado da Sun Microsystems.
+- **1996–1997**: a linguagem vai para a ECMA e vira padrão. Daí vêm o ES5, o ES6 e o ES7.
 
-## Por que ela é tão poderosa?
+Nos primeiros anos, JavaScript era isso: navegar pela árvore de objetos do browser (`window`, `document`, `form`...), validar formulário e brigar com `window.onload` sobrescrito:
 
-A resposta da palestra era: porque ela está em todo lugar. E, em vez de só dizer isso, a ideia era mostrar, com live code e demos rodando.
+```js
+window.onload = function () {
+  alert('Dale 1')
+}
 
-### No browser
+window.onload = function () {
+  alert('Dale 2') // só esse roda
+}
+
+window.addEventListener('load', function () {
+  alert('Dale 1')
+})
+
+window.addEventListener('load', function () {
+  alert('Dale 2') // os dois rodam
+})
+```
+
+Até que, em **2009**, chega o **Node.js**, e o JavaScript sai do browser. Depois vieram bancos como o **MongoDB**, e a linguagem passou a estar em todas as camadas.
+
+E 2015 não foi só aniversário. Foi o ano do ES2015 (o famoso ES6), a maior atualização da linguagem até então.
+
+## Client-side
+
+A primeira parte do live code ficava no browser.
 
 **Animação.** Um quadrado andando pela tela, com nada além de JavaScript mexendo no estilo de um elemento:
 
@@ -48,7 +69,7 @@ MOVE.decision = function () {
 setInterval(MOVE.decision, 500)
 ```
 
-**Jogo.** Um jogo da velha completo, escrito ao vivo. A parte que decide o vencedor cabe em poucas linhas:
+**Game.** Um jogo da velha completo. A parte que decide o vencedor cabe em poucas linhas:
 
 ```js
 function endGame() {
@@ -64,11 +85,13 @@ function endGame() {
 }
 ```
 
-Também passei por **realidade aumentada** com o [tracking.js](https://trackingjs.com/), rastreando cores e rostos pela webcam direto no browser, e por **segurança**, mostrando com exemplos da [OWASP](https://owasp.org/www-community/attacks/xss/) como um XSS acontece e por que validar o que entra na página.
+**tracking.js.** Para fechar o bloco, o [tracking.js](https://trackingjs.com/), rastreando cores e rostos pela webcam direto no browser.
 
-### No servidor
+## Server-side
 
-Com o Node.js, a mesma linguagem do browser passa a resolver problemas do dia a dia. A demo que eu mais gostava era um script de verdade, que eu tinha escrito para renomear de uma vez as imagens de um projeto, tirando um prefixo do nome de cada arquivo:
+Com o Node.js, a mesma linguagem do browser resolve problemas do dia a dia.
+
+**rename-script.** Um script de verdade, que eu tinha escrito para renomear de uma vez as imagens de um projeto, tirando um prefixo do nome de cada arquivo:
 
 ```js
 var fs = require('fs')
@@ -103,31 +126,55 @@ fs.readdir('./toconvert/', function (error, data) {
 })
 ```
 
-Algumas linhas, e uma tarefa chata de horas virava um comando. Na sequência, rodei o [Harmonic](https://github.com/JSRocksHQ/harmonic), o gerador de sites estáticos que a gente mantinha no JSRocks, escrito em Node.
+Algumas linhas, e uma tarefa chata de horas virava um comando.
 
-### Fora do computador
+**XSS.** O outro lado do poder: com exemplos da [OWASP](https://owasp.org/www-community/attacks/xss/), mostrei os dois tipos mais comuns de cross-site scripting. No **stored**, o script malicioso fica salvo no servidor e é entregue a todo mundo que abre a página. No **reflected**, ele volta na resposta de uma requisição, normalmente num link manipulado. Em ambos, a lição era a mesma: nunca confie no que entra.
 
-Com os **NodeBots**, o JavaScript controla hardware: placas, sensores, motores. Mostrei um vídeo de robôs sendo programados em JavaScript, só para deixar claro que o limite não era mais a tela.
+## Database
 
-### Nos dados
+A última camada era o banco. Com o **MongoDB**, os dados ficam em documentos num formato que é praticamente JSON e as consultas são escritas em JavaScript. Do clique do usuário até o dado salvo, dava para ficar na mesma linguagem.
 
-Tinha ainda um bloco reserva, caso sobrasse tempo: bancos como o MongoDB guardam documentos em um formato que é praticamente JSON e aceitam consultas em JavaScript. Do clique do usuário até o dado salvo, dava para ficar na mesma linguagem.
+## Recapitulando
+
+- **client-side**: animação, game, tracking.js
+- **server-side**: XSS (stored e reflected)
+- **database**: MongoDB
+
+Tudo isso com uma linguagem só, que 20 anos antes tinha sido feita em 10 dias.
 
 ## Always bet on JS
 
-O último slide era uma foto minha com o Jaydson na JSConf Argentina e a frase do próprio Brendan Eich: _always bet on JS_. Em 2015 isso ainda soava como provocação para muita gente.
+<figure>
+  <img
+    src="/static/images/talks/infinity-power/2015/always-bet-on-js.jpg"
+    alt="Tapete com a frase Always bet on JS"
+    width="1024"
+    height="768"
+    loading="lazy"
+  />
+  <figcaption>O penúltimo slide.</figcaption>
+</figure>
 
-Para quem quisesse continuar, eu deixava três portas de entrada:
-
-- [Guia de JavaScript da MDN](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide)
-- [JSRocks](https://github.com/JSRocksHQ)
-- [javascript.com](https://www.javascript.com/)
+A frase é do próprio Brendan Eich, e em 2015 ainda soava como provocação para muita gente.
 
 ## Olhando de 2026
 
 Agora o JavaScript passou dos 30 anos, e a aposta se pagou. Ele roda no browser, no servidor, em funções no edge, em apps desktop e mobile. Boa parte do que eu faço hoje na Azion é JavaScript rodando perto do usuário, coisa que em 2015 eu nem saberia imaginar. O _infinity power_ era exagero de palestrante empolgado, mas nem tanto.
 
+## Slides
+
+<iframe
+  src="https://speakerdeck.com/player/ec9164b7538e4ccdb10fa12659f095d0"
+  title="Infinity Power, slides no Speaker Deck"
+  loading="lazy"
+  frameborder="0"
+  allowfullscreen
+></iframe>
+
 #### Links
 
+- [Slides no Speaker Deck](https://speakerdeck.com/robsongajunior/infinity-power)
 - [Estrutura da palestra e demos no GitHub](https://github.com/robsongajunior/talks-draft/tree/master/05-eati)
+- [Guia de JavaScript da MDN](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide)
+- [Brendan Eich](https://brendaneich.com/)
 - [Retrospectiva 2015: iniciando como palestrante](/pt-br/blog/retrospectiva-2015/)
