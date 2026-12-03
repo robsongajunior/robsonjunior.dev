@@ -1,0 +1,83 @@
+---
+title: 'Terra Webmail: Ozone Functional Tests'
+meta_description: 'Como testes funcionais automatizados com Selenium, GitHub e Jenkins tiraram o Terra Webmail do checklist manual, apresentado no evento de tecnologia do Terra para os outros países.'
+summary: 'Como o Ozone, um framework de testes funcionais com Selenium e Jenkins, tirou o Terra Webmail do checklist manual.'
+meta_robots: 'index, follow'
+categories: ['testes', 'terra']
+event: 'Terra Networks'
+
+date: 'Jun 06 2017'
+dateUpdate: 'Dec 03 2026'
+
+heroImage: '/static/images/talks/terra-webmail-ozone/2017/cover.jpg'
+heroAltImage: 'Slide de abertura com foto do Robson trabalhando e o nome Robson Junior'
+---
+
+Em 2017 eu era responsável pelo **Terra Webmail** e tive a chance de apresentar, no evento de tecnologia do Terra, para os outros países em que a empresa estava, um projeto que fiz para o produto: testes funcionais automatizados, para parar de depender de teste manual. Foi a primeira vez que falei para fora do Brasil dentro da empresa, e também para a diretoria.
+
+## O problema
+
+Todo deploy do webmail passava por um checklist manual. Alguém abria o produto, clicava fluxo por fluxo e ia marcando os itens. Era lento, cansativo e, mesmo assim, não pegava tudo.
+
+O resultado era o meme que estava no slide: _"let me just commit this task... aaaand it's broken"_. Uma mudança pequena num canto quebrava um fluxo em outro, e a gente só descobria depois.
+
+## A solução: functional tests
+
+A ideia era transformar o checklist em código e rodar a cada mudança:
+
+<figure>
+  <img
+    src="/static/images/talks/terra-webmail-ozone/2017/selenium-github-jenkins.jpg"
+    alt="Logos do Selenium, GitHub e Jenkins"
+    width="1024"
+    height="576"
+    loading="lazy"
+  />
+  <figcaption>Selenium para dirigir o browser, GitHub para o código e Jenkins para rodar tudo.</figcaption>
+</figure>
+
+- **Selenium** abre o webmail num browser de verdade e executa os fluxos como um usuário faria.
+- **GitHub** guarda os testes junto com o código.
+- **Jenkins** roda a suíte a cada mudança, sem ninguém precisar lembrar.
+
+## Ozone: o oz.test
+
+Para não repetir código de Selenium em cada teste, criei um pequeno framework interno, com módulos próprios:
+
+<figure>
+  <img
+    src="/static/images/talks/terra-webmail-ozone/2017/oz-test.jpg"
+    alt="Diagrama: sel. helper e oz.settings alimentando o oz.test"
+    width="1024"
+    height="576"
+    loading="lazy"
+  />
+  <figcaption>O núcleo do Ozone.</figcaption>
+</figure>
+
+- **sel. helper**: atalhos para as ações do Selenium (abrir página, achar elemento, clicar, esperar);
+- **oz.settings**: configuração do ambiente, URLs e contas de teste;
+- **oz.test**: junta os dois e é a base de cada teste, construído em cima do `unittest`.
+
+Com isso, cada teste ficava curto e legível, focado no fluxo e não na mecânica do browser. Chegamos a **uns 30 testes funcionais** cobrindo os fluxos principais do webmail.
+
+## O resultado
+
+O objetivo foi atingido: o que antes era um checklist manual passou a rodar sozinho no Jenkins, a cada mudança. Fechei a apresentação com um vídeo e com aquele _"yay! it works!"_ que todo dev conhece.
+
+Nos anos seguintes, essa experiência pesou muito no jeito como eu penso testes.
+
+## Slides
+
+<iframe
+  src="https://speakerdeck.com/player/b34a6955d4c7446e93542c20dbb0f1f7"
+  title="Terra Webmail: Ozone Functional Tests, slides no Speaker Deck"
+  loading="lazy"
+  frameborder="0"
+  allowfullscreen
+></iframe>
+
+#### Links
+
+- [Slides no Speaker Deck](https://speakerdeck.com/robsongajunior/terra-webmail-ozone-functional-tests)
+- [Retrospectiva 2017](/pt-br/blog/retrospectiva-2017/)
