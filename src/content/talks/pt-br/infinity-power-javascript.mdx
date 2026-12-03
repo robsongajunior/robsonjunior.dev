@@ -1,0 +1,133 @@
+---
+title: 'Infinity Power: os 20 anos do JavaScript'
+meta_description: 'No EATI 2015, em Frederico Westphalen: de onde veio o JavaScript, por que ele ficou tão poderoso e o que dava para fazer com ele no browser, no servidor e até em robôs.'
+summary: 'Os 20 anos do JavaScript em 2015: de onde ele veio e por que ficou tão poderoso, com live code no browser e no servidor.'
+meta_robots: 'index, follow'
+categories: ['javascript', 'node']
+event: 'EATI'
+
+date: 'Nov 09 2015'
+dateUpdate: 'Dec 03 2026'
+
+heroImage: ''
+heroAltImage: ''
+---
+
+Em 2015, o JavaScript fazia 20 anos. Era a desculpa perfeita para a palestra que levei ao **EATI**, o Encontro Anual de Tecnologia da Informação, em Frederico Westphalen: mostrar de um jeito simples o quanto a linguagem tinha evoluído e por que ela é tão poderosa, única e revolucionária para a web.
+
+O nome era **Infinity Power**. A estrutura, com as demos que rodei ao vivo, está no repositório [talks-draft](https://github.com/robsongajunior/talks-draft/tree/master/05-eati).
+
+## De onde veio
+
+A história que abria a palestra:
+
+- **Maio de 1995**: Brendan Eich, então na Netscape, cria a primeira versão da linguagem em 10 dias.
+- Ela nasce como **Mocha**, vira **LiveScript** em setembro de 1995 e, em dezembro, ganha o nome **JavaScript**, licenciado da Sun.
+- **1996–1997**: a linguagem vai para a ECMA e vira padrão, o ECMAScript.
+- **2009**: chega o **Node.js**, e o JavaScript sai do browser.
+
+E 2015 não foi só aniversário. Foi o ano do ES2015 (o famoso ES6), a maior atualização da linguagem até então. Quem estava na plateia estava vendo a linguagem mudar de patamar.
+
+## Por que ela é tão poderosa?
+
+A resposta da palestra era: porque ela está em todo lugar. E, em vez de só dizer isso, a ideia era mostrar, com live code e demos rodando.
+
+### No browser
+
+**Animação.** Um quadrado andando pela tela, com nada além de JavaScript mexendo no estilo de um elemento:
+
+```js
+var stepSize = windowSize.width / 10
+
+MOVE.decision = function () {
+  if (ELEMENTS.square.offsetLeft < windowSize.width - stepSize) {
+    MOVE.left(ELEMENTS.square.offsetLeft + stepSize)
+  }
+}
+
+setInterval(MOVE.decision, 500)
+```
+
+**Jogo.** Um jogo da velha completo, escrito ao vivo. A parte que decide o vencedor cabe em poucas linhas:
+
+```js
+function endGame() {
+  if (
+    verify(1, 2, 3) || verify(4, 5, 6) || verify(7, 8, 9) ||
+    verify(1, 4, 7) || verify(2, 5, 8) || verify(3, 6, 9) ||
+    verify(1, 5, 9) || verify(3, 5, 7)
+  ) {
+    alert(winner + ' é o vencedor')
+  } else if (index === 9) {
+    alert('O jogo terminou empatado.')
+  }
+}
+```
+
+Também passei por **realidade aumentada** com o [tracking.js](https://trackingjs.com/), rastreando cores e rostos pela webcam direto no browser, e por **segurança**, mostrando com exemplos da [OWASP](https://owasp.org/www-community/attacks/xss/) como um XSS acontece e por que validar o que entra na página.
+
+### No servidor
+
+Com o Node.js, a mesma linguagem do browser passa a resolver problemas do dia a dia. A demo que eu mais gostava era um script de verdade, que eu tinha escrito para renomear de uma vez as imagens de um projeto, tirando um prefixo do nome de cada arquivo:
+
+```js
+var fs = require('fs')
+var arrP = []
+
+function renameFile(file) {
+  var newstr = file.replace(/^[_\d\w]*[\d{4}?]_/gim, '')
+
+  return new Promise(function (resolve, reject) {
+    fs.rename('./toconvert/' + file, './converted/' + newstr, function (err) {
+      if (err) {
+        reject(err)
+      }
+
+      resolve(newstr)
+    })
+  })
+}
+
+fs.readdir('./toconvert/', function (error, data) {
+  if (error) {
+    return error
+  }
+
+  for (var i = 0; i < data.length; i++) {
+    arrP.push(renameFile(data[i]))
+  }
+
+  Promise.all(arrP).then(function (d) {
+    console.log('# FILE DONE: ', d)
+  })
+})
+```
+
+Algumas linhas, e uma tarefa chata de horas virava um comando. Na sequência, rodei o [Harmonic](https://github.com/JSRocksHQ/harmonic), o gerador de sites estáticos que a gente mantinha no JSRocks, escrito em Node.
+
+### Fora do computador
+
+Com os **NodeBots**, o JavaScript controla hardware: placas, sensores, motores. Mostrei um vídeo de robôs sendo programados em JavaScript, só para deixar claro que o limite não era mais a tela.
+
+### Nos dados
+
+Tinha ainda um bloco reserva, caso sobrasse tempo: bancos como o MongoDB guardam documentos em um formato que é praticamente JSON e aceitam consultas em JavaScript. Do clique do usuário até o dado salvo, dava para ficar na mesma linguagem.
+
+## Always bet on JS
+
+O último slide era uma foto minha com o Jaydson na JSConf Argentina e a frase do próprio Brendan Eich: _always bet on JS_. Em 2015 isso ainda soava como provocação para muita gente.
+
+Para quem quisesse continuar, eu deixava três portas de entrada:
+
+- [Guia de JavaScript da MDN](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide)
+- [JSRocks](https://github.com/JSRocksHQ)
+- [javascript.com](https://www.javascript.com/)
+
+## Olhando de 2026
+
+Agora o JavaScript passou dos 30 anos, e a aposta se pagou. Ele roda no browser, no servidor, em funções no edge, em apps desktop e mobile. Boa parte do que eu faço hoje na Azion é JavaScript rodando perto do usuário, coisa que em 2015 eu nem saberia imaginar. O _infinity power_ era exagero de palestrante empolgado, mas nem tanto.
+
+#### Links
+
+- [Estrutura da palestra e demos no GitHub](https://github.com/robsongajunior/talks-draft/tree/master/05-eati)
+- [Retrospectiva 2015: iniciando como palestrante](/pt-br/blog/retrospectiva-2015/)
