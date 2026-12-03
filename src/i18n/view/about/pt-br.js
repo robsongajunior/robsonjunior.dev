@@ -137,6 +137,7 @@ export default {
         title: 'Como palestrante',
         items: [
           'GUFERS',
+          'RSJS',
           'Gu Mobile',
           'Sucesu RS',
           'Tche Linux',
@@ -145,7 +146,8 @@ export default {
           'The Developers Conference',
           'EATI',
           'BrazilJS On The Road BH',
-          'Front In Poa'
+          'Front In Poa',
+          'Python Brasil'
         ]
       },
       {
@@ -155,9 +157,7 @@ export default {
           'Front In Aracaju',
           'Front In Sampa',
           'Criciúma Dev',
-          'Python Brasil',
-          'TDC',
-          'RSJS'
+          'TDC'
         ]
       }
     ],
