@@ -141,6 +141,7 @@ export default {
           'Sucesu RS',
           'Tche Linux',
           'Senac Talks',
+          'FrontInSM',
           'The Developers Conference',
           'EATI',
           'BrazilJS On The Road BH',
