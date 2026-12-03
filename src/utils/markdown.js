@@ -28,7 +28,7 @@ import {
   postLede,
   readingMinutes
 } from '@utils/blog.js'
-import { talkStats } from '@utils/talks.js'
+import { isExternal, talkItems, talkStats } from '@utils/talks.js'
 
 const site = import.meta.env.SITE
 
@@ -204,11 +204,12 @@ const yearSections = (years) =>
 const linkItems = (links) =>
   links.map((link) => `- [${escapeText(link.label)}](${link.href})`).join('\n')
 
-function talksSections(lang, level) {
+async function talksSections(lang, level) {
   const h = '#'.repeat(level)
   const source = about[lang].talks
   const ed = about[lang].editorial.talks
-  const stats = talkStats(ed, source.items.length)
+  const items = await talkItems(lang, source)
+  const stats = talkStats(ed, items.length)
   return [
     ed.statement,
     ed.summary,
@@ -222,10 +223,10 @@ function talksSections(lang, level) {
     `${h} ${ed.themes.index}`,
     ed.themes.items.map((item) => `- ${item}`).join('\n'),
     `${h} ${ed.listIndex}`,
-    source.items
+    items
       .map(
         (talk) =>
-          `- [${escapeText(talk.title)}](${talk.href})${talk.meta ? ` — ${talk.meta}` : ''} — ${escapeText(talk.description)}`
+          `- [${escapeText(talk.title)}](${isExternal(talk.href) ? talk.href : markdownUrl(talk.href)})${talk.meta ? ` — ${talk.meta}` : ''} — ${escapeText(talk.description)}`
       )
       .join('\n')
   ]
@@ -318,7 +319,7 @@ const builders = {
           )
           .join('\n'),
         `## ${ed.talks.index}`,
-        ...talksSections(lang, 3)
+        ...(await talksSections(lang, 3))
       ]
     }
   },
@@ -395,7 +396,7 @@ const builders = {
       description: page.meta.description,
       alternates: pageAlternates('talks'),
       h1: `${page.hero.title} ${page.hero.titleAccent}`.trim(),
-      blocks: talksSections(lang, 2)
+      blocks: await talksSections(lang, 2)
     }
   },
 

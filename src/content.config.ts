@@ -20,7 +20,9 @@ const basePost = (name: string) =>
         .transform((val) => new Date(val)),
       heroImage: z.string().optional(),
       heroAltImage: z.string().optional(),
-      translationKey: z.string().optional()
+      translationKey: z.string().optional(),
+      event: z.string().optional(),
+      summary: z.string().optional()
     })
   })
 
