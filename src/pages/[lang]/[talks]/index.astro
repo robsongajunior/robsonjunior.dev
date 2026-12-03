@@ -8,7 +8,7 @@ import talksView from '@i18n/view/talks';
 import about from '@i18n/view/about';
 import shared from '@i18n/component/site';
 import { pageAlternates, sectionOf } from '@utils/alternates.js'
-import { talkStats } from '@utils/talks.js';
+import { talkItems, talkStats } from '@utils/talks.js';
 
 export function getStaticPaths() {
     return ['pt-br'].map((lang) => ({
@@ -27,7 +27,7 @@ const page = talksView[lang]
 const common = shared[lang]
 const source = about[lang].talks
 const ed = about[lang].editorial.talks
-const talks = source.items.map((talk) => ({ ...talk, cta: source.cta }))
+const talks = await talkItems(lang, source)
 
 const talksProps = {
     id: source.id,

@@ -15,7 +15,7 @@ import TalksBento from '@components/vue/TalksBento.vue'
 import about from '@i18n/view/about'
 import shared from '@i18n/component/site'
 import { pageAlternates } from '@utils/alternates.js'
-import { talkStats } from '@utils/talks.js'
+import { talkItems, talkStats } from '@utils/talks.js'
 
 export function getStaticPaths() {
   return i18nConfig.langs.map((lang) => ({
@@ -28,7 +28,7 @@ const { lang } = Astro.props
 const page = about[lang]
 const common = shared[lang]
 const introLinks = page.intro.links.map((key) => common.social[key])
-const talks = page.talks.items.map((talk) => ({ ...talk, cta: page.talks.cta }))
+const talks = await talkItems(lang, page.talks)
 
 const editorial = true
 

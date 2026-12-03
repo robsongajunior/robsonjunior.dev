@@ -3,12 +3,18 @@ defineProps({
   items: { type: Array, required: true },
   external: { type: String, default: '' }
 })
+
+const isExternal = (href) => /^https?:\/\//.test(href)
 </script>
 
 <template>
   <ol class="talks">
     <li v-for="(item, i) in items" :key="item.href">
-      <a :href="item.href" target="_blank" rel="noopener">
+      <a
+        :href="item.href"
+        :target="isExternal(item.href) ? '_blank' : null"
+        :rel="isExternal(item.href) ? 'noopener' : null"
+      >
         <span class="num" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
         <span class="body">
           <span v-if="item.meta" class="meta">{{ item.meta }}</span>
@@ -16,8 +22,8 @@ defineProps({
           <span class="desc">{{ item.description }}</span>
         </span>
         <span class="go">
-          {{ item.cta }} <span aria-hidden="true">↗</span>
-          <span v-if="external" class="sr">{{ external }}</span>
+          {{ item.cta }} <span aria-hidden="true">{{ isExternal(item.href) ? '↗' : '→' }}</span>
+          <span v-if="external && isExternal(item.href)" class="sr">{{ external }}</span>
         </span>
       </a>
     </li>
