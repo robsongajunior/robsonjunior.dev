@@ -1,0 +1,153 @@
+---
+title: 'Client-side module: do teste ao CLI task runner'
+meta_description: 'Como testar e integrar no CLI um módulo JavaScript que roda no browser mas não tem interface: o caso do RUM da Azion, com Mocha, Chai, Puppeteer e um servidor HTTP recebendo os resultados.'
+summary: 'Como testar e integrar no CLI um módulo front-end que roda no browser mas não tem interface, a partir do RUM da Azion.'
+meta_robots: 'index, follow'
+categories: ['testes', 'javascript', 'azion']
+event: ''
+
+date: 'Oct 27 2018'
+dateUpdate: 'Dec 03 2026'
+
+heroImage: '/static/images/talks/client-side-module-cli/2018/cover.jpg'
+heroAltImage: 'Slide de capa: Client-side module, do teste ao CLI task runner'
+---
+
+> Falamos muito de testes funcionais, unitários, além de termos várias ferramentas para testar nossa página. Porém, como resolvemos a integração com o CLI se o nosso módulo JavaScript não manipula a interface?
+
+Essa era a pergunta da palestra. Em 2018, poucos meses depois de entrar na **Azion**, uma plataforma de edge computing (_"se você usa a internet, você usa a Azion"_), eu estava trabalhando no **RUM**.
+
+## RUM?
+
+Não, não é a bebida. **R**eal **U**ser **M**onitoring: um script que roda no browser de quem acessa o site e coleta como a página realmente carregou para aquela pessoa, na rede e no device dela.
+
+## Module, app e UI
+
+Para chegar no problema, a palestra separava três coisas que a gente costuma chamar só de "front-end":
+
+| | Module | App | UI |
+| :-- | :-- | :-- | :-- |
+| Processa informação | sim | sim | sim |
+| Manipula DOM | não | sim | sim |
+| Manipula stylesheet | não | sim | sim |
+| Causa repaint/reflow | não | sim | sim |
+| Composição | | | 1 ou N módulos e apps |
+
+O RUM é um **module**: roda no browser, processa informação e não toca na interface. Ele usa APIs como **Navigation Timing**, **Resource Timing** e **Network Information**. Por exemplo, o tempo até o primeiro byte de um recurso:
+
+```js
+window.getTTFB = function (resource) {
+  var resourceKeys = []
+
+  if (!resource) {
+    return ''
+  }
+
+  resourceKeys = Object.keys(resource)
+  if (
+    resourceKeys.indexOf('responseStart') === -1 ||
+    resourceKeys.indexOf('requestStart') === -1
+  ) {
+    return ''
+  }
+
+  return resource.responseStart - resource.requestStart
+}
+
+var rsc = window.performance.getEntriesByType('resource')
+console.log(window.getTTFB(rsc[0]))
+```
+
+E o teste, com Mocha e Chai, rodando no browser:
+
+```js
+describe('EXTRACT TIME TO FIRST BYTE DATA', function () {
+  it('If FUNCTION resource param, should be return a empty string', function () {
+    return new Promise(function (resolve, reject) {
+      let data = {}
+      data.expect = getTTFB({})
+      data.value = ''
+
+      chai.expect(data.expect).to.equal('')
+
+      resolve()
+    })
+  })
+})
+```
+
+## Problema 1: o teste só existe no browser
+
+O teste precisa de `window.performance`, então tem que rodar numa página. Para integrar no CLI, isso trazia problemas:
+
+- era preciso abrir a URL dos testes num browser;
+- o módulo **não manipula DOM** nem **stylesheet**, então métodos como `.querySelector` não servem para nada na verificação.
+
+A solução foi deixar um browser de verdade abrir a página sozinho: **Puppeteer** controlando o Chrome/Chromium, como o Selenium faz.
+
+## Problema 2: só sim ou não
+
+Abrir a página no Puppeteer resolvia a execução, mas não o resultado:
+
+- a confirmação era **binária**, passou ou não passou;
+- para saber **qual** teste falhou, era preciso abrir a URL;
+- isso **inviabilizava monitoração**;
+- o **timeout crescia** junto com a quantidade de testes.
+
+A solução foi fazer a página devolver cada resultado para quem rodou o teste:
+
+<figure>
+  <img
+    src="/static/images/talks/client-side-module-cli/2018/fluxo-cli.jpg"
+    alt="Diagrama do fluxo: NodeJS CLI roda npm run test com Mocha, o Puppeteer abre a página de testes num servidor HTTP, cada teste processado faz um POST com o resultado e o servidor mostra o resultado no console"
+    width="1024"
+    height="576"
+    loading="lazy"
+  />
+  <figcaption>Do <code>npm run test</code> ao resultado no console.</figcaption>
+</figure>
+
+1. O CLI roda `npm run test` (Mocha com `--exit` e timeout).
+2. Um servidor HTTP local serve a página de testes.
+3. O Puppeteer abre o Chrome em `localhost:8080/tests`.
+4. A página processa os testes e, **a cada teste processado, faz um POST** com o resultado.
+5. O servidor recebe os POSTs e mostra o resultado real no console.
+
+_Talk is cheap, show me the code._ Foi a deixa para a demo.
+
+## Desvantagens e vantagens
+
+Desvantagens:
+
+- um pequeno trabalho a mais na escrita dos testes;
+- estrutura bem recente e pouco discutida na época.
+
+Vantagens:
+
+- repassa o resultado real gerado no browser;
+- integração com o CLI simples e eficaz;
+- integração com CI/CD;
+- possibilidade de monitoração.
+
+## Recapitulando
+
+- module, app e UI são coisas diferentes;
+- nem todo front-end tem resultado gráfico;
+- quando não temos interface, também precisamos de uma arquitetura para testar.
+
+## Slides
+
+<iframe
+  src="https://speakerdeck.com/player/61db88651b7f41a3a13ce6a66228b2c6"
+  title="Client-side module: do teste ao CLI task runner, slides no Speaker Deck"
+  loading="lazy"
+  frameborder="0"
+  allowfullscreen
+></iframe>
+
+#### Links
+
+- [Slides no Speaker Deck](https://speakerdeck.com/robsongajunior/testando-e-integrando-no-cli-task-runner-um-modulo-front-end-sem-interface)
+- [Navigation Timing API (MDN)](https://developer.mozilla.org/pt-BR/docs/Web/API/Navigation_timing_API)
+- [Resource Timing API (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/Resource_timing)
+- [Puppeteer](https://pptr.dev/)
