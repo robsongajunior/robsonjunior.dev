@@ -1,0 +1,164 @@
+---
+title: 'Repaint/Reflow: renderizando uma página web'
+meta_description: 'Do HTML ao pixel: como o browser monta DOM, CSSOM e render tree, o que dispara repaint e reflow e como evitar que isso pese na performance.'
+summary: 'Minha primeira palestra: o caminho do browser do HTML ao pixel, o que dispara repaint e reflow e como evitar que isso custe caro.'
+meta_robots: 'index, follow'
+categories: ['performance', 'browser', 'css']
+event: 'Senac Talks, GU Mobile e TDC'
+
+date: 'Apr 11 2015'
+dateUpdate: 'Dec 03 2026'
+
+heroImage: '/static/images/talks/repaint-reflow/2015/cover.jpg'
+heroAltImage: 'Slide de capa: Repaint/Reflow, renderizando uma página web'
+---
+
+Foi a minha primeira palestra. Estreou no **Senac Talks**, em Porto Alegre, no dia 11 de abril de 2015, com uns 30 minutos e uma proposta simples: mostrar o caminho que o browser faz até entregar uma página pintada na tela e por que isso importa para performance. Depois ela cresceu, passou pelo **GU Mobile** e chegou ao **TDC Porto Alegre** com o nome que ficou: _Repaint/Reflow, DOM Tree e Render Tree, renderizando uma página web_.
+
+O rascunho de tudo, com as demos em HTML, ficou guardado no repositório [talks-draft](https://github.com/robsongajunior/talks-draft). Este texto é a palestra contada de novo, com o vídeo que sempre arrancava um "uau" da plateia bem no meio.
+
+## Do HTML ao pixel
+
+Antes de falar de repaint e reflow, a palestra dava um passo atrás: o browser não entende HTML nem CSS do jeito que a gente escreve. Ele recebe bytes e vai transformando isso em estruturas que consegue manipular.
+
+O processo é o mesmo para os dois lados:
+
+**bytes → caracteres → tokens → nós → modelo de objeto**
+
+- A marcação HTML vira o **DOM** (Document Object Model).
+- A marcação CSS vira o **CSSOM** (CSS Object Model).
+- DOM e CSSOM são estruturas de dados **independentes**.
+
+### O que o DOM não é (e o que ele é)
+
+Na época, muita gente tratava o DOM como "o HTML da página". Por isso a palestra separava as coisas.
+
+O DOM **não é** um documento de especificação binária, não define tipo de dado e não decide a relevância ou a estrutura do conteúdo. Ele **é** uma representação da informação independente de plataforma, que especifica uma interface e oferece uma API para manipular esse conjunto de informações. É por essa API que o JavaScript conversa com a página, e é aí que começam os problemas de performance.
+
+## Render tree
+
+Com DOM e CSSOM prontos, o browser monta a **render tree**:
+
+- percorre todos os nós visíveis do DOM;
+- encontra no CSSOM as regras de cada nó;
+- devolve os nós com os estilos já computados.
+
+O detalhe que mais gerava pergunta era este: `display: none` **não é** a mesma coisa que `visibility: hidden`.
+
+```css
+/* some da render tree: não ocupa espaço e o resto da página sobe */
+div {
+  display: none;
+}
+
+/* continua na render tree: fica invisível, mas ocupa os 200px dela */
+div {
+  height: 200px;
+  visibility: hidden;
+}
+```
+
+Um elemento com `display: none` nem entra na render tree. Com `visibility: hidden`, ele entra, passa pelo layout e reserva o espaço dele, só não é pintado.
+
+## Layout e paint
+
+Resumindo a palestra em quatro linhas:
+
+- **DOM + CSSOM = render tree**
+- **render tree** = os nós que vão ser renderizados
+- **layout** = posição e tamanho exatos de cada nó
+- **paint** = a render tree transformada em pixels
+
+Layout é a etapa cara. O browser calcula a geometria de tudo, e qualquer mudança que afete essa geometria pode obrigar o cálculo a ser refeito para uma parte da página, ou para ela inteira.
+
+## O vídeo: o Gecko montando uma página
+
+Essa era a parte que eu mais gostava de apresentar. É uma gravação do Gecko, o motor de renderização do Firefox, fazendo o layout de uma página. Cada retângulo que aparece é um reflow: o browser medindo, posicionando e, quando algo novo chega, refazendo o trabalho.
+
+<figure>
+  <video
+    controls
+    muted
+    loop
+    playsinline
+    preload="metadata"
+    width="480"
+    height="360"
+    poster="/static/images/talks/repaint-reflow/2015/gecko-reflow-poster.jpg"
+    style="width: 100%;"
+  >
+    <source
+      src="/static/images/talks/repaint-reflow/2015/gecko-reflow-visualization.mp4"
+      type="video/mp4"
+    />
+  </video>
+  <figcaption>
+    Gecko Reflow Visualization, de Satoshi Ueyama (mozilla.org). São 26 segundos de trabalho que a
+    gente nunca vê.
+  </figcaption>
+</figure>
+
+Depois do vídeo, a pergunta da plateia era sempre a mesma: "e quando o JavaScript mexe na página, isso tudo acontece de novo?" Às vezes sim. Depende do que você muda.
+
+## Repaint
+
+Um **repaint** acontece quando a aparência de um elemento muda sem mudar o layout. Trocar `background-color`, `color` ou `visibility` não mexe na geometria de ninguém. O browser só precisa pintar de novo.
+
+A demo era um botão que trocava a cor de fundo da página:
+
+```js
+function repaint() {
+  var colors = ['purple', 'black', 'blue', 'red', 'green', 'brown', 'white', 'gray']
+  var color = colors[parseInt(Math.random() * colors.length)]
+
+  document.body.style.backgroundColor = color
+}
+
+document.getElementById('repaintBTN').addEventListener('click', repaint)
+```
+
+## Reflow
+
+Um **reflow** (hoje também chamado de _layout_ ou _relayout_) acontece quando a mudança afeta a geometria: `width`, `height`, `margin`, `padding`, fonte, conteúdo novo no DOM. O browser precisa recalcular a posição e o tamanho do elemento e, muitas vezes, dos vizinhos, dos filhos e dos pais.
+
+E a regra que eu repetia no slide: **reflow sempre tem repaint**. Se a geometria mudou, os pixels também mudaram.
+
+```js
+function reflow() {
+  var div = document.querySelector('.div1')
+  var div2 = document.querySelector('.div2')
+
+  // escrita: muda a geometria da .div1
+  div.style.width = div.offsetWidth * 2 + 'px'
+
+  // leitura: para responder, o browser precisa recalcular o layout agora
+  console.log('Offset left div2: ', div2.offsetLeft)
+}
+```
+
+Essa demo escondia o problema mais comum: ler uma propriedade de layout (`offsetLeft`, `offsetWidth`, `getBoundingClientRect()`) logo depois de uma escrita força o browser a fazer o reflow na hora, de forma síncrona. Dentro de um loop, isso vira _layout thrashing_.
+
+## Como amenizar
+
+O que eu recomendava em 2015, e que continua valendo:
+
+- **Agrupe leituras e escritas.** Leia tudo o que precisa primeiro, depois escreva. Não intercale.
+- **Mude classes, não estilos soltos.** Uma troca de classe gera um recálculo; dez `element.style.x = ...` em sequência podem gerar vários.
+- **Mexa no DOM fora da página.** Monte os nós em um `DocumentFragment` (ou com o elemento fora do fluxo) e insira de uma vez.
+- **Anime com `transform` e `opacity`.** Elas não disparam layout e o browser consegue resolver na composição.
+- **Tire elementos animados do fluxo.** `position: absolute` ou `fixed` limita o estrago de um reflow ao próprio elemento.
+- **Meça antes de otimizar.** O _Paint Flashing_ do Firefox e o painel de Performance do Chrome mostram exatamente o que está sendo repintado e recalculado.
+
+## Olhando de 2026
+
+Os browsers ficaram muito mais espertos desde 2015, e boa parte do trabalho que a gente fazia na mão hoje é otimizada pelo próprio motor. Mas o modelo mental é o mesmo: DOM, CSSOM, render tree, layout e paint. Quem entende essa sequência continua escrevendo interfaces mais rápidas, seja qual for o framework da vez.
+
+Foi também a palestra que me tirou da plateia. Um ano antes eu estava assistindo ao RSJS. Em 2015 eu estava no palco contando como o browser pinta uma página.
+
+#### Links
+
+- [Slides da apresentação (PDF)](/static/images/talks/repaint-reflow/2015/renderizando-uma-pagina-web.pdf)
+- [Demos e rascunhos no GitHub](https://github.com/robsongajunior/talks-draft/tree/master/04-tdc)
+- [Rendering: repaint, reflow/relayout, restyle, por Stoyan Stefanov](https://www.phpied.com/rendering-repaint-reflowrelayout-restyle/)
+- [Render-tree construction, layout, and paint (web.dev)](https://web.dev/articles/critical-rendering-path/render-tree-construction)
+- [Browser Diet](https://browserdiet.com/pt/)
