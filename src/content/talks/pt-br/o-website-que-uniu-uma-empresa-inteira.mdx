@@ -1,0 +1,131 @@
+---
+title: 'O Website que Uniu uma Empresa Inteira'
+meta_description: 'Lições de arquitetura e estratégia de cinco anos à frente do site da Azion, de 2020 a 2025: do Jekyll ao Astro, de um time de dois a uma empresa inteira publicando no mesmo site.'
+summary: 'Cinco anos à frente do site da Azion, do Jekyll ao Astro: lições de arquitetura e estratégia de um site que virou de toda a empresa.'
+meta_robots: 'index, follow'
+categories: ['arquitetura', 'jamstack', 'azion']
+event: 'Azion'
+
+date: 'Sep 30 2025'
+dateUpdate: 'Dec 03 2026'
+
+heroImage: '/static/images/talks/o-website-que-uniu-uma-empresa-inteira/2025/cover.jpg'
+heroAltImage: 'Slide de capa: O Website que Uniu uma Empresa Inteira, lições de arquitetura e estratégia, setembro de 2025'
+---
+
+Em setembro de 2025 eu fiz um compilado dos **últimos cinco anos** à frente do site da Azion. Não é a história de uma tecnologia, e sim de como um site, que começou com duas pessoas, virou o lugar onde marketing, produto, documentação, conteúdo e engenharia publicam juntos. O subtítulo diz o que ficou: **lições de arquitetura e estratégia**.
+
+A palestra é dividida por ano, e cada ano tem o seu time, as suas frentes e um resumo.
+
+## 2020: furando a bolha
+
+<figure>
+  <img
+    src="/static/images/talks/o-website-que-uniu-uma-empresa-inteira/2025/2020-apresentacao.jpg"
+    alt="Apresentação para o time em uma sala da Azion"
+    width="1440"
+    height="810"
+    loading="lazy"
+  />
+  <figcaption>Hora de respirar novos ares.</figcaption>
+</figure>
+
+O primeiro passo foi entender o jogo. Naquele momento era preciso gente com **cross skills** e muito _drive_, e as expectativas eram três:
+
+- **confiança e autonomia**: pessoas alinhadas com a visão de curto, médio e longo prazo, com senso de responsabilidade até a entrega;
+- **comunicação**: reports e alinhamentos constantes, para continuar ou corrigir a direção rápido, reconhecendo erros e acertos;
+- **hard skills**: capacidade de decidir, projetar e desenvolver soluções com responsabilidade.
+
+<figure>
+  <img
+    src="/static/images/talks/o-website-que-uniu-uma-empresa-inteira/2025/2020-jekyll.jpg"
+    alt="Logos de Jekyll, Liquid, Grunt, JavaScript e Sass ao lado de um trecho de template Liquid"
+    width="1440"
+    height="810"
+    loading="lazy"
+  />
+  <figcaption>O ponto de partida: Jekyll, Liquid, Grunt e Sass.</figcaption>
+</figure>
+
+O resumo de 2020 foi mapear antes de mexer: **dados** (ativar o mapeamento dos usuários nas páginas), **tecnologias** (o que era usado e em que estado o projeto estava, para prever as entregas) e **drive** (o perfil de pessoas para o time, com confiança, clareza e comunicação).
+
+> The day you plant the seed is not the day you eat the fruit.
+
+## 2021: abrindo caminho
+
+Um ano para conectar os pontos, com um time de duas pessoas:
+
+1. **Content**: blog, portal de carreiras e documentação.
+2. **Arquitetura**: [JAM Stack](/pt-br/blog/como-a-azion-passou-a-usar-jamstack/), com o blog configurado para posts (categorias, data, SEO) e o portal de carreiras integrado ao site, com rollouts controlados.
+3. **Automações**: pipeline, task runner, build e deployment.
+4. **Dogfooding**: usar o próprio produto, com o [Azion Edge Functions](/pt-br/blog/como-usamos-javascript-azion-edge-functions-para-facilitar-as-propri-as-entregas/) processando requisições antes da resposta.
+
+## 2022: o tempo é excelente professor
+
+O site começou a atender a empresa: design, marketing, produtos e people passaram a ter demandas nele. As frentes foram **branding** (novo site, landing pages, success cases e páginas de produto), **dev & design** (responsivo, grid, tokens e animações), **content** com CMS, e **dogfooding** com o blog rodando no Azion Flareact.
+
+<figure>
+  <img
+    src="/static/images/talks/o-website-que-uniu-uma-empresa-inteira/2025/curva-dominio-integracao.jpg"
+    alt="Curva do início da jornada até domínio e integração, passando por conflitos de arquitetura, de temas e de linguagem"
+    width="1440"
+    height="810"
+    loading="lazy"
+  />
+  <figcaption>Do início da jornada a domínio e integração: cada conflito resolvido sobe a curva.</figcaption>
+</figure>
+
+Mais gente no mesmo site traz conflito de arquitetura, de tema, de linguagem e de componentes. O caminho até o domínio e a integração passa por resolver um de cada vez, e muito disso é **comunicação**.
+
+Também teve lição pela dor: uma simples mudança de URL, tirando a barra final de `/blog/`, `/sobre/` e `/documentacao/`, custou uma queda grande de audiência.
+
+## 2023: acordos selados
+
+O time em volta do site cresceu de novo, agora com developer experience, content e education. Veio um novo site e o resource hub, e a base de **dev & design** (responsivo, grid, tokens, animações) passou a ser compartilhada. Foi o ano em que todo mundo passou a caminhar na mesma direção.
+
+## 2024: a grande aposta
+
+O ano do deploy. O site passou a conversar com quase toda a empresa (marketing, people, UX engineering, produtos, conteúdo, education, CTO e AI) e a arquitetura foi refeita para isso:
+
+<figure>
+  <img
+    src="/static/images/talks/o-website-que-uniu-uma-empresa-inteira/2025/2024-arquitetura.jpg"
+    alt="Diagrama: site, landing pages, documentação e console consumindo azion-fonts, azion-theme, azion-webkit e primevue, com storybook"
+    width="1440"
+    height="810"
+    loading="lazy"
+  />
+  <figcaption>Site, landing pages, documentação e console sobre a mesma base: fonts, tema, webkit e PrimeVue.</figcaption>
+</figure>
+
+- **Branding**: site, tema, docs e resource hub.
+- **Arquitetura**: Astro, Vue, azion-theme e azion-webkit, a mesma base para o site, as landing pages, a [documentação](/pt-br/blog/migrando-azion-docs-para-astrojs/) e o console.
+- **Dogfooding**: Edge SQL, WAF, CLI e o RTM no console.
+- **Performance e KPIs**: site health, mediana de 70 nos web vitals mobile, CDN (hit/miss), TTFB, Web Vitals, CrUX Vis.
+
+## 2025: a passagem
+
+O último ano da série é o da próxima jornada:
+
+- **Content**: Storybook, page builder e launch week;
+- **Arquitetura**: _Jekyll, RIP_. O que começou em 2020 finalmente saiu de cena;
+- **AI**: `llms.txt` e dados estruturados por URL, para o site ser lido também por modelos de linguagem.
+
+Fechei com as ferramentas que mais usei nesses anos para medir e cuidar do site: CrUX Vis, Search Console, PageSpeed Insights, WebPageTest, Semrush, Clarity, Screaming Frog, Sentry, o validador de hreflang e o OpenGraph.xyz. E com a mesma frase do começo: o dia em que você planta a semente não é o dia em que você come o fruto.
+
+## Slides
+
+<iframe
+  src="https://speakerdeck.com/player/3e085fcc2625481f80460a5621ca2e26"
+  title="O Website que Uniu uma Empresa Inteira, slides no Speaker Deck"
+  loading="lazy"
+  frameborder="0"
+  allowfullscreen
+></iframe>
+
+#### Links
+
+- [Slides no Speaker Deck](https://speakerdeck.com/robsongajunior/o-website-que-uniu-uma-empresa-inteira-licoes-de-arquitetura-e-estrategia)
+- [Como a Azion passou a usar JAM Stack](/pt-br/blog/como-a-azion-passou-a-usar-jamstack/)
+- [Migrando o Azion Docs para Astro](/pt-br/blog/migrando-azion-docs-para-astrojs/)
+- [Azion webkit](https://webkit.azion.com/)
