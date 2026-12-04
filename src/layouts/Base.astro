@@ -14,13 +14,16 @@ interface Props {
   theme?: 'lime' | 'blue' | 'pink' | 'lavender' | 'amber'
   robots?: string
   ogimage?: string
+  ogimageAlt?: string
   alternates?: Record<string, string>
 }
 
-const { lang, title, description, theme = 'lime', robots = 'index, follow', ogimage = '/static/images/pages/ogimage-default.png', alternates = {} } = Astro.props
+const { lang, title, description, theme = 'lime', robots = 'index, follow', ogimage = '/static/images/pages/ogimage-default.png', ogimageAlt = title, alternates = {} } = Astro.props
 const cursorGlow = true
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const ogImageUrl = new URL(ogimage, Astro.site)
+const ogImageType = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[ogimage.split('?')[0].split('.').pop()?.toLowerCase() ?? '']
+const ogLocale = { 'pt-br': 'pt_BR', en: 'en_US' }[lang]
 const alternateLinks = Object.keys(alternates).length > 1
   ? [
       ...Object.entries(alternates).map(([code, path]) => ({ hreflang: hreflangCode[code], href: new URL(path, Astro.site).href })),
@@ -46,8 +49,19 @@ const feed = pageAlternates('blog')[lang] ? { href: `/${lang}/rss.xml`, title: b
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="robsonjunior.dev" />
+    {ogLocale && <meta property="og:locale" content={ogLocale} />}
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:secure_url" content={ogImageUrl} />
+    {ogImageType && <meta property="og:image:type" content={ogImageType} />}
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogimageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogimageAlt} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href={`/favicon-${theme}.svg`} />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

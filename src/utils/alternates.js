@@ -1,17 +1,11 @@
 import { getCollection } from 'astro:content'
 import i18nConfig from '@i18n/config'
+import { pages } from './pages.js'
+
+export { pageOgImage } from './pages.js'
 
 export const hreflangCode = { 'pt-br': 'pt-BR', en: 'en' }
 export const defaultLang = 'pt-br'
-
-const pages = {
-  home: { 'pt-br': '/pt-br/', en: '/en/' },
-  about: { 'pt-br': '/pt-br/sobre/', en: '/en/about/' },
-  contact: { 'pt-br': '/pt-br/contato/', en: '/en/contact/' },
-  blog: { 'pt-br': '/pt-br/blog/' },
-  deliveries: { 'pt-br': '/pt-br/entregas/' },
-  talks: { 'pt-br': '/pt-br/palestras/' }
-}
 
 export const pageAlternates = (key) => pages[key]
 

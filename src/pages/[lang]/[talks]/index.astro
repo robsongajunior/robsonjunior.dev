@@ -7,7 +7,7 @@ import SiteFooter from '@components/vue/SiteFooter.vue';
 import talksView from '@i18n/view/talks';
 import about from '@i18n/view/about';
 import shared from '@i18n/component/site';
-import { pageAlternates, sectionOf } from '@utils/alternates.js'
+import { pageAlternates, sectionOf, pageOgImage } from '@utils/alternates.js'
 import { talkItems, talkStats } from '@utils/talks.js';
 
 export function getStaticPaths() {
@@ -44,7 +44,7 @@ const talksProps = {
 const slides = talks.map((talk) => talk.title)
 ---
 
-<Layout lang={lang} alternates={pageAlternates('talks')} title={page.meta.title} description={page.meta.description} theme="lavender">
+<Layout lang={lang} alternates={pageAlternates('talks')} ogimage={pageOgImage('talks', lang)} title={page.meta.title} description={page.meta.description} theme="lavender">
     <SiteNav homeHref={`/${lang}/`} homeLabel={common.homeLabel} links={common.nav} />
     <HeroScene client:load variant="stage" lines={slides} {...page.hero} />
     <main>

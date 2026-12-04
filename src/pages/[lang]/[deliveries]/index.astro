@@ -6,7 +6,7 @@ import SiteFooter from '@components/vue/SiteFooter.vue'
 import BlogCategory from '@components/vue/BlogCategory.vue'
 import deliveriesView from '@i18n/view/deliveries'
 import shared from '@i18n/component/site'
-import { entryHref, entryLang, entryPath, pageAlternates, pageLangs, sectionOf } from '@utils/alternates.js'
+import { entryHref, entryLang, entryPath, pageAlternates, pageLangs, sectionOf, pageOgImage } from '@utils/alternates.js'
 import { byDateDesc, groupByYear, postCategories } from '@utils/blog.js'
 
 export async function getStaticPaths() {
@@ -46,7 +46,7 @@ const props = {
 }
 ---
 
-<Layout lang={lang} alternates={pageAlternates('deliveries')} title={page.meta.title} description={page.meta.description} theme="lime">
+<Layout lang={lang} alternates={pageAlternates('deliveries')} ogimage={pageOgImage('deliveries', lang)} title={page.meta.title} description={page.meta.description} theme="lime">
   <SiteNav homeHref={`/${lang}/`} homeLabel={common.homeLabel} links={common.nav} />
   <main>
     <BlogCategory {...props} />
