@@ -7,7 +7,7 @@ import SiteFooter from '@components/vue/SiteFooter.vue';
 import BlogBento from '@components/vue/BlogBento.vue';
 import blog from '@i18n/view/blog';
 import shared from '@i18n/component/site';
-import { entryHref, entryLang, pageAlternates, pageLangs } from '@utils/alternates.js'
+import { entryHref, entryLang, pageAlternates, pageLangs, pageOgImage } from '@utils/alternates.js'
 import { byDateDesc, categoryHref, collectCategories } from '@utils/blog.js';
 
 export async function getStaticPaths() {
@@ -73,7 +73,7 @@ const blogProps = {
 }
 ---
 
-<Layout lang={lang} alternates={pageAlternates('blog')} title={page.meta.title} description={page.meta.description} theme="pink">
+<Layout lang={lang} alternates={pageAlternates('blog')} ogimage={pageOgImage('blog', lang)} title={page.meta.title} description={page.meta.description} theme="pink">
     <SiteNav homeHref={`/${lang}/`} homeLabel={common.homeLabel} links={common.nav} />
     <HeroScene client:load variant="marquee" lines={cards.map((card) => card.title)} {...page.hero} />
     <main>

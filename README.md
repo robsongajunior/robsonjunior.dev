@@ -53,6 +53,7 @@ All commands are run from the root of the project:
 | `npm run dev`           | Starts the dev server at `localhost:4321`       |
 | `npm run build`         | Builds the production site to `./dist/`         |
 | `npm run preview`       | Previews the build locally, before deploying    |
+| `npm run og`            | Captures the first fold of each institutional page (1200x630) into `public/static/images/og/` as its og:image. Run after `npm run build`; needs Chrome (`CHROME_PATH`) |
 | `npm run check`         | Runs `astro check` (types and templates)        |
 | `npm run format`        | Formats `src/` with Prettier                    |
 | `npm run astro ...`     | Runs Astro CLI commands like `astro add`        |
