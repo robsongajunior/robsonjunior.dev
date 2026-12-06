@@ -24,7 +24,7 @@ export default {
     index: ['Sobre', 'Destaque', 'Recentes', 'Blog'],
     talkLabel: 'palestra',
     about: {
-      index: '01 / Sobre',
+      index: 'Sobre',
       headline: [
         {
           text: 'Pensando como produto, construindo como '
@@ -42,7 +42,7 @@ export default {
       meta: ['gramado → porto alegre', '30°02′S 51°13′W'],
       more: 'conhecer mais'
     },
-    featured: '02 / Destaque',
+    featured: 'Destaque',
     carousel: {
       region: 'Destaques: palestras e artigos',
       prev: 'Destaque anterior',
@@ -51,9 +51,8 @@ export default {
       play: 'Retomar destaques',
       of: 'de'
     },
-    recent: '03',
     explore: {
-      index: '04 / Blog',
+      index: 'Blog',
       title: 'Ler todos os posts',
       count: 'artigos',
       since: 'desde'

@@ -24,7 +24,7 @@ export default {
     index: ['About', 'Featured', 'Recent', 'Blog'],
     talkLabel: 'talk',
     about: {
-      index: '01 / About',
+      index: 'About',
       headline: [
         {
           text: 'Thinking like product, building like an '
@@ -42,7 +42,7 @@ export default {
       meta: ['gramado → porto alegre', '30°02′S 51°13′W'],
       more: 'know more'
     },
-    featured: '02 / Featured',
+    featured: 'Featured',
     carousel: {
       region: 'Featured: talks and articles',
       prev: 'Previous featured item',
@@ -51,9 +51,8 @@ export default {
       play: 'Resume featured items',
       of: 'of'
     },
-    recent: '03',
     explore: {
-      index: '04 / Blog',
+      index: 'Blog',
       title: 'Read all posts',
       count: 'articles',
       since: 'since'

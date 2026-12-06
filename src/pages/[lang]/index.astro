@@ -65,15 +65,9 @@ const firstYear = allPosts.length ? allPosts[allPosts.length - 1].data.date.getU
 const bentoProps = {
   id: page.about.id,
   articlesId: page.articles.id,
-  index: [
-    bento.index[0],
-    featuredItems.length ? bento.index[1] : '',
-    recentPosts.length ? bento.index[2] : '',
-    allPosts.length ? bento.index[3] : ''
-  ].filter(Boolean),
   about: { ...bento.about, link: { href: common.aboutPath, label: bento.about.more } },
   featured: featured ? { index: bento.featured, post: featured } : null,
-  recent: { index: bento.recent, posts: recentPosts },
+  recent: { posts: recentPosts },
   explore: allPosts.length ? {
     index: bento.explore.index,
     title: bento.explore.title,
