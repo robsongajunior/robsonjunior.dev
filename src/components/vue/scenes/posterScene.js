@@ -26,6 +26,41 @@ const LIFT = 120
 const DEPTH = 18
 const HOVER_RADIUS = 150
 
+// Teclado físico (ANSI, em unidades de tecla) para achar a tecla equivalente na arte.
+// Linha 0 = funções ... linha 5 = barra de espaço. Cada linha soma 15u.
+const ANSI = [
+  ['Escape', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'].map((c) => [c, 15 / 13]),
+  [['Backquote', 1], ...'1234567890'.split('').map((d) => ['Digit' + d, 1]), ['Minus', 1], ['Equal', 1], ['Backspace', 2]],
+  [['Tab', 1.5], ...'QWERTYUIOP'.split('').map((l) => ['Key' + l, 1]), ['BracketLeft', 1], ['BracketRight', 1], ['Backslash', 1.5]],
+  [['CapsLock', 1.75], ...'ASDFGHJKL'.split('').map((l) => ['Key' + l, 1]), ['Semicolon', 1], ['Quote', 1], ['Enter', 2.25]],
+  [['ShiftLeft', 2.25], ...'ZXCVBNM'.split('').map((l) => ['Key' + l, 1]), ['Comma', 1], ['Period', 1], ['Slash', 1], ['ShiftRight', 2.75]],
+  [['ControlLeft', 1.25], ['MetaLeft', 1.25], ['AltLeft', 1.25], ['Space', 6.25], ['AltRight', 1.25], ['MetaRight', 1.25], ['ContextMenu', 1.25], ['ControlRight', 1.25]]
+]
+const ANSI_ALIAS = {
+  IntlBackslash: 'ShiftLeft', ArrowLeft: 'AltRight', ArrowDown: 'MetaRight', ArrowRight: 'ControlRight', ArrowUp: 'ShiftRight',
+  Delete: 'Backspace', NumpadEnter: 'Enter', Numpad0: 'Digit0', Numpad1: 'Digit1', Numpad2: 'Digit2', Numpad3: 'Digit3',
+  Numpad4: 'Digit4', Numpad5: 'Digit5', Numpad6: 'Digit6', Numpad7: 'Digit7', Numpad8: 'Digit8', Numpad9: 'Digit9'
+}
+const ANSI_POS = {}
+ANSI.forEach((row, r) => {
+  let u = 0
+  row.forEach(([code, w]) => {
+    ANSI_POS[code] = { r, u: (u + w / 2) / 15 }
+    u += w
+  })
+})
+// O teclado da arte está de frente para o personagem: girado 180° para quem olha.
+// Por linha física (0..5): centro em y e bordas esquerda/direita na arte.
+const ART_ROWS = [
+  { y: 3270, l: 315, r: 1990 },
+  { y: 3209, l: 350, r: 2080 },
+  { y: 3138, l: 390, r: 2037 },
+  { y: 3100, l: 426, r: 1995 },
+  { y: 3048, l: 470, r: 1960 },
+  { y: 2996, l: 500, r: 1930 }
+]
+const USER_HOLD = 1400
+
 const yAt = ([x1, y1], [x2, y2], x) => y1 + ((y2 - y1) * (x - x1)) / (x2 - x1)
 
 function seeded(seed) {
@@ -254,6 +289,150 @@ export function createPosterScene(ctx, { data, imgs, masks }) {
   let nextTap = 0
   let lastFinger = -1
 
+  keys.forEach((k) => {
+    const cy = k.y + k.h / 2
+    k.row = ART_ROWS.reduce((best, row, i) => (Math.abs(row.y - cy) < Math.abs(ART_ROWS[best].y - cy) ? i : best), 0)
+  })
+  const codeKey = {}
+  const keyFor = (code) => {
+    if (code in codeKey) return codeKey[code]
+    const pos = ANSI_POS[ANSI_ALIAS[code] || code]
+    let best = null
+    if (pos) {
+      const row = ART_ROWS[pos.r]
+      const tx = row.r - pos.u * (row.r - row.l)
+      let bd = 1e9
+      keys.forEach((k) => {
+        if (k.row !== pos.r) return
+        const d = Math.abs(k.x + k.w / 2 - tx)
+        if (d < bd) {
+          bd = d
+          best = k
+        }
+      })
+    }
+    return (codeKey[code] = best)
+  }
+
+  // Brilho das teclas: só nos pixels limão das teclas da arte, recortado pelos dedos.
+  const kb = keys.reduce(
+    (b, k) => ({ x0: Math.min(b.x0, k.x), y0: Math.min(b.y0, k.y), x1: Math.max(b.x1, k.x + k.w), y1: Math.max(b.y1, k.y + k.h) }),
+    { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }
+  )
+  const KB_PAD = 60
+  kb.x0 -= KB_PAD
+  kb.y0 -= KB_PAD
+  kb.x1 += KB_PAD
+  kb.y1 += KB_PAD
+  const capMask = document.createElement('canvas')
+  const glowCv = document.createElement('canvas')
+  let capsReady = false
+  let kbK = 1
+
+  function buildCaps() {
+    const r0 = rasters.front
+    kbK = r0.width / W0
+    const w = Math.ceil((kb.x1 - kb.x0) * kbK)
+    const h = Math.ceil((kb.y1 - kb.y0) * kbK)
+    capMask.width = glowCv.width = w
+    capMask.height = glowCv.height = h
+    const g = capMask.getContext('2d', { willReadFrequently: true })
+    g.drawImage(r0, kb.x0 * kbK, kb.y0 * kbK, w, h, 0, 0, w, h)
+    try {
+      const img = g.getImageData(0, 0, w, h)
+      const px = img.data
+      for (let i = 0; i < px.length; i += 4) {
+        const r = px[i]
+        const gr = px[i + 1]
+        const b = px[i + 2]
+        const lime = px[i + 3] > 128 && gr > 150 && r > 110 && gr - b > 70 && gr >= r
+        px[i] = 214
+        px[i + 1] = 255
+        px[i + 2] = 60
+        px[i + 3] = lime ? 255 : 0
+      }
+      g.putImageData(img, 0, 0)
+      capsReady = true
+    } catch {
+      capsReady = false
+    }
+  }
+
+  function drawKeyGlow() {
+    const hot = keys.filter((k) => k.hot > 0.04)
+    if (!hot.length || !glowCv.width) return
+    const g = glowCv.getContext('2d')
+    const k = kbK
+    g.setTransform(1, 0, 0, 1, 0, 0)
+    g.globalCompositeOperation = 'source-over'
+    g.clearRect(0, 0, glowCv.width, glowCv.height)
+    g.shadowColor = LIME
+    hot.forEach((key) => {
+      const x = (key.x - kb.x0) * k
+      const y = (key.y - kb.y0) * k
+      const w = key.w * k
+      const h = key.h * k
+      g.globalAlpha = Math.min(1, key.hot)
+      g.shadowBlur = 46 * k * key.hot
+      if (capsReady) {
+        g.drawImage(capMask, x, y, w, h, x, y, w, h)
+        g.shadowBlur = 14 * k * key.hot
+        g.drawImage(capMask, x, y, w, h, x, y, w, h)
+      } else {
+        g.fillStyle = 'rgb(214,255,60)'
+        g.beginPath()
+        g.roundRect(x + 4 * k, y + 4 * k, w - 8 * k, h - 8 * k, 8 * k)
+        g.fill()
+      }
+    })
+    g.globalAlpha = 1
+    g.shadowBlur = 0
+    // nada de luz em cima dos dedos
+    g.globalCompositeOperation = 'destination-out'
+    fingers.forEach((f) => {
+      g.drawImage(f.mask, (f.x - f.w / 2 - kb.x0) * k, (f.y - 200 - kb.y0) * k, f.w * k, 214 * k)
+    })
+    g.globalCompositeOperation = 'source-over'
+    ctx.save()
+    // screen deixa a tecla mais clara sem perder o limão; lighter dá o "acender"
+    ctx.globalCompositeOperation = 'screen'
+    ctx.drawImage(glowCv, kb.x0, kb.y0, kb.x1 - kb.x0, kb.y1 - kb.y0)
+    ctx.globalCompositeOperation = 'lighter'
+    ctx.globalAlpha = 0.35
+    ctx.drawImage(glowCv, kb.x0, kb.y0, kb.x1 - kb.x0, kb.y1 - kb.y0)
+    ctx.restore()
+  }
+
+  // Teclado de verdade: cada tecla acende a equivalente na arte.
+  const held = new Set()
+  let userUntil = 0
+  const typing = (e) => {
+    const el = e.target
+    return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
+  }
+  const onKeyDown = (e) => {
+    if (typing(e)) return
+    const key = keyFor(e.code)
+    if (!key) return
+    // com o hero na tela, espaço acende a barra em vez de rolar a página
+    if (e.code === 'Space' && e.target === document.body && scrollY < innerHeight * 0.5) e.preventDefault()
+    key.hot = 1
+    held.add(key)
+    userUntil = performance.now() + USER_HOLD
+    if (!e.repeat) {
+      const f = fingers.find((fi) => fi.key === key)
+      if (f) f.t0 = performance.now() - PRESS
+    }
+  }
+  const onKeyUp = (e) => {
+    const key = keyFor(e.code)
+    if (key) held.delete(key)
+  }
+  const onBlur = () => held.clear()
+  addEventListener('keydown', onKeyDown)
+  addEventListener('keyup', onKeyUp)
+  addEventListener('blur', onBlur)
+
   const poly = (q) => {
     ctx.beginPath()
     ctx.moveTo(q[0][0], q[0][1])
@@ -345,6 +524,7 @@ export function createPosterScene(ctx, { data, imgs, masks }) {
         g.drawImage(imgs[n], 0, 0, c.width, c.height)
       }
       cutFingers()
+      buildCaps()
     },
 
     frame(t, { px, py, mouse, scroll, reduce }) {
@@ -419,9 +599,10 @@ export function createPosterScene(ctx, { data, imgs, masks }) {
 
       layer(m * (-px * 18), m * (sy * 0.12 - py * 10), dolly)
       ctx.drawImage(rasters.front, 0, 0, W0, H0)
+      drawKeyGlow()
       drawFingers(t)
       sideFade(2250)
-      if (!reduce && t > nextTap) {
+      if (!reduce && t > nextTap && t > userUntil) {
         let i
         do i = (Math.random() * fingers.length) | 0
         while (i === lastFinger)
@@ -429,21 +610,19 @@ export function createPosterScene(ctx, { data, imgs, masks }) {
         const f = fingers[i]
         f.t0 = t
         setTimeout(() => {
-          if (f.key) f.key.hot = 1
+          if (f.key) f.key.hot = Math.max(f.key.hot, 0.75)
         }, PRESS)
         nextTap = t + 70 + Math.random() * (Math.random() < 0.15 ? 420 : 150)
       }
       keys.forEach((k) => {
-        if (k.hot > 0.05) {
-          ctx.save()
-          ctx.shadowColor = LIME
-          ctx.shadowBlur = 60 * k.hot
-          ctx.fillStyle = `rgba(236,255,140,${0.75 * k.hot})`
-          ctx.fillRect(k.x, k.y, k.w, k.h)
-          ctx.restore()
-        }
-        k.hot *= 0.9
+        k.hot = held.has(k) ? 1 : k.hot * 0.9
       })
+    },
+
+    destroy() {
+      removeEventListener('keydown', onKeyDown)
+      removeEventListener('keyup', onKeyUp)
+      removeEventListener('blur', onBlur)
     }
   }
 }
