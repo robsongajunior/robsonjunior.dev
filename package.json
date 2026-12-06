@@ -8,6 +8,7 @@
     "check": "astro check",
     "build": "astro build",
     "preview": "astro preview",
+    "og": "node scripts/og-images.mjs",
     "astro": "astro",
     "format": "prettier --write src/",
     "format:config": "prettier --write package.json astro.config.mjs astro.vite.config.js astro.config.integrations.js tsconfig.json"
