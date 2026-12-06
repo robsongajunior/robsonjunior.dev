@@ -24,6 +24,7 @@ const PRESS = 70
 const HOLD = 50
 const LIFT = 120
 const DEPTH = 18
+const HOVER_RADIUS = 150
 
 const yAt = ([x1, y1], [x2, y2], x) => y1 + ((y2 - y1) * (x - x1)) / (x2 - x1)
 
@@ -212,7 +213,7 @@ export function createPosterScene(ctx, { data, imgs, masks }) {
   for (let y = vc.y - vc.ry; y < vc.y + vc.ry; y += 62)
     for (let x = vc.x - vc.rx; x < vc.x + vc.rx; x += 54)
       if (((x - vc.x) / vc.rx) ** 2 + ((y - vc.y) / vc.ry) ** 2 < 1)
-        voidChars.push({ x, y, c: GLYPHS[(rnd() * GLYPHS.length) | 0], a: 0.04 + rnd() * 0.09, p: rnd() * 6.283, sp: 0.0012 + rnd() * 0.0016 })
+        voidChars.push({ x, y, c: GLYPHS[(rnd() * GLYPHS.length) | 0], a: 0.04 + rnd() * 0.09, p: rnd() * 6.283, sp: 0.0012 + rnd() * 0.0016, heat: 0 })
 
   const cracks = []
   const crack = (x, y, a, len, depth) => {
@@ -346,7 +347,7 @@ export function createPosterScene(ctx, { data, imgs, masks }) {
       cutFingers()
     },
 
-    frame(t, { px, py, scroll, reduce }) {
+    frame(t, { px, py, mouse, scroll, reduce }) {
       const m = reduce ? 0 : 1
       const sy = Math.min(scroll, H)
       ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -387,12 +388,34 @@ export function createPosterScene(ctx, { data, imgs, masks }) {
       ctx.font = '500 40px "IBM Plex Mono", monospace'
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
+      // mouse em coordenadas da arte (desfaz parallax, dolly e dpr da camada)
+      let hx = null
+      let hy = null
+      if (mouse && !reduce) {
+        const p = ctx.getTransform().inverse().transformPoint({ x: mouse.x * dpr, y: mouse.y * dpr })
+        hx = p.x
+        hy = p.y
+      }
       voidChars.forEach((v) => {
-        if (!reduce && Math.random() < 0.004) v.c = GLYPHS[(Math.random() * GLYPHS.length) | 0]
+        if (hx !== null) {
+          const d = Math.hypot(v.x - hx, v.y - hy)
+          if (d < HOVER_RADIUS) v.heat = Math.min(1, v.heat + (1 - d / HOVER_RADIUS) * 0.3)
+        }
+        if (!reduce && Math.random() < 0.004 + v.heat * 0.05) v.c = GLYPHS[(Math.random() * GLYPHS.length) | 0]
         const glow = reduce ? 0 : Math.max(0, Math.sin(t * v.sp + v.p)) ** 4
-        ctx.fillStyle = `rgba(${(200 + 28 * glow) | 0},${(240 + 10 * glow) | 0},${(49 + 120 * glow) | 0},${v.a + 0.16 * glow})`
+        const h = v.heat
+        if (h > 0.02) {
+          ctx.shadowColor = LIME
+          ctx.shadowBlur = 24 * h
+          ctx.fillStyle = `rgba(200,240,49,${Math.min(1, v.a + 0.16 * glow + h * 0.9)})`
+        } else {
+          ctx.shadowBlur = 0
+          ctx.fillStyle = `rgba(${(200 + 28 * glow) | 0},${(240 + 10 * glow) | 0},${(49 + 120 * glow) | 0},${v.a + 0.16 * glow})`
+        }
         ctx.fillText(v.c, v.x, v.y)
+        v.heat *= 0.94
       })
+      ctx.shadowBlur = 0
 
       layer(m * (-px * 18), m * (sy * 0.12 - py * 10), dolly)
       ctx.drawImage(rasters.front, 0, 0, W0, H0)
