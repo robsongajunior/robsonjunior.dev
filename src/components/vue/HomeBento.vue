@@ -6,7 +6,6 @@ import { computed, useSlots } from 'vue'
 const props = defineProps({
   id: { type: String, required: true },
   articlesId: { type: String, required: true },
-  index: { type: Array, default: () => [] },
   about: { type: Object, required: true },
   featured: { type: Object, default: null },
   recent: { type: Object, required: true },
@@ -20,14 +19,6 @@ const solo = computed(() => !slots.featured && !props.featured && !props.recent.
 
 <template>
   <section class="bento" :id="id">
-    <div class="legend">
-      <ol>
-        <li v-for="(entry, i) in index" :key="entry">
-          <span>{{ String(i + 1).padStart(2, '0') }}</span> {{ entry }}
-        </li>
-      </ol>
-    </div>
-
     <div class="grid" :class="{ solo }">
       <BentoCell class="a" :index="about.index">
         <h2 class="headline">
@@ -62,7 +53,6 @@ const solo = computed(() => !slots.featured && !props.featured && !props.recent.
         v-for="(post, i) in recent.posts"
         :key="post.href"
         :class="'c' + (i + 1)"
-        :index="recent.index + '.' + (i + 1)"
         :post="post"
         :cta="cta"
       />
@@ -86,29 +76,6 @@ const solo = computed(() => !slots.featured && !props.featured && !props.recent.
   display: grid;
   gap: 16px;
 }
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 24px;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--mute);
-}
-.legend ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
-.legend ol span {
-  color: var(--accent);
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
