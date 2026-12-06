@@ -61,6 +61,11 @@ const ART_ROWS = [
 ]
 const USER_HOLD = 1400
 
+// Parallax em duas velocidades: o boneco responde rápido e anda pouco,
+// o fundo (janelas limão) vem atrasado e anda mais. ease = fração por frame.
+const DEPTH_BG = { ease: 0.03, x: 48, y: 26 }
+const DEPTH_FIG = { ease: 0.14, x: 18, y: 10 }
+
 const yAt = ([x1, y1], [x2, y2], x) => y1 + ((y2 - y1) * (x - x1)) / (x2 - x1)
 
 function seeded(seed) {
@@ -287,6 +292,8 @@ export function createPosterScene(ctx, { data, imgs, masks }) {
     return { x, y, w, key: best, t0: -1e9, mask: masks[i], cv: document.createElement('canvas') }
   })
   let nextTap = 0
+  const bg = { x: 0, y: 0 }
+  const fig = { x: 0, y: 0 }
   let lastFinger = -1
 
   keys.forEach((k) => {
@@ -527,7 +534,11 @@ export function createPosterScene(ctx, { data, imgs, masks }) {
       buildCaps()
     },
 
-    frame(t, { px, py, mouse, scroll, reduce }) {
+    frame(t, { tx = 0, ty = 0, mouse, scroll, reduce }) {
+      bg.x += (tx - bg.x) * DEPTH_BG.ease
+      bg.y += (ty - bg.y) * DEPTH_BG.ease
+      fig.x += (tx - fig.x) * DEPTH_FIG.ease
+      fig.y += (ty - fig.y) * DEPTH_FIG.ease
       const m = reduce ? 0 : 1
       const sy = Math.min(scroll, H)
       ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -535,7 +546,7 @@ export function createPosterScene(ctx, { data, imgs, masks }) {
       ctx.fillRect(0, 0, W * dpr, H * dpr)
 
       const dolly = 1 + ((m * sy) / H) * 0.14
-      layer(m * (-px * 14), m * (sy * 0.12 - py * 8), dolly)
+      layer(m * (-bg.x * DEPTH_BG.x), m * (sy * 0.12 - bg.y * DEPTH_BG.y), dolly)
       ctx.drawImage(rasters.back, 0, 0, W0, H0)
       ctx.fillStyle = LIME
       extPanes.forEach((q) => {
@@ -563,7 +574,7 @@ export function createPosterScene(ctx, { data, imgs, masks }) {
         ctx.fill()
       })
 
-      layer(m * (-px * 18), m * (sy * 0.12 - py * 10), dolly)
+      layer(m * (-fig.x * DEPTH_FIG.x), m * (sy * 0.12 - fig.y * DEPTH_FIG.y), dolly)
       ctx.drawImage(rasters.mid, 0, 0, W0, H0)
       ctx.font = '500 40px "IBM Plex Mono", monospace'
       ctx.textAlign = 'center'
@@ -597,7 +608,7 @@ export function createPosterScene(ctx, { data, imgs, masks }) {
       })
       ctx.shadowBlur = 0
 
-      layer(m * (-px * 18), m * (sy * 0.12 - py * 10), dolly)
+      layer(m * (-fig.x * DEPTH_FIG.x), m * (sy * 0.12 - fig.y * DEPTH_FIG.y), dolly)
       ctx.drawImage(rasters.front, 0, 0, W0, H0)
       drawKeyGlow()
       drawFingers(t)
