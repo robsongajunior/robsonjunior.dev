@@ -27,16 +27,9 @@ useScrollDrift(root, { selector: 'span.line', reducedMotion: useReducedMotion() 
 <style scoped>
 .slogan {
   padding-inline: var(--gutter);
-  padding-block: 0 clamp(72px, 12vw, 168px);
+  padding-block: 0 clamp(64px, 10vw, 120px);
   overflow: hidden;
   background: var(--ink);
-}
-.slogan::before {
-  content: '';
-  display: block;
-  max-width: 1080px;
-  margin: 0 auto clamp(72px, 12vw, 168px);
-  border-top: 1px solid var(--line);
 }
 p {
   margin: 0 auto;
