@@ -1,4 +1,4 @@
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useAnimationLoop } from './useAnimationLoop'
 import { useCanvasViewport } from './useCanvasViewport'
 import { usePointerParallax } from './usePointerParallax'
@@ -37,6 +37,8 @@ export function useCanvasScene(canvasRef, { load, create, onFrame }) {
     ready.value = true
     start()
   })
+
+  onBeforeUnmount(() => scene?.destroy?.())
 
   return { ready, reducedMotion }
 }
