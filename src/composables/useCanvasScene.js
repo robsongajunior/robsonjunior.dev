@@ -17,9 +17,14 @@ export function useCanvasScene(canvasRef, { load, create, onFrame }) {
 
   const frame = (t) => {
     if (!scene) return
-    const { px, py } = pointer.step()
+    const { px, py, mx, my, over } = pointer.step()
     const scroll = window.scrollY
-    scene.frame(t, { px, py, scroll, reduce: reducedMotion.value })
+    let mouse = null
+    if (over && canvasRef.value) {
+      const rect = canvasRef.value.getBoundingClientRect()
+      mouse = { x: mx - rect.left, y: my - rect.top }
+    }
+    scene.frame(t, { px, py, mouse, scroll, reduce: reducedMotion.value })
     onFrame?.({ scroll, reduce: reducedMotion.value })
   }
   const { start, renderOnce } = useAnimationLoop(canvasRef, frame, { reducedMotion })
