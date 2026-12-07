@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config'
 import { unified } from '@astrojs/markdown-remark'
 import rehypeDeviceFrames from './src/utils/rehype-device-frames.js'
+import rehypeMermaid from './src/utils/rehype-mermaid.js'
 
 import vite from './astro.vite.config'
 import integrations from './astro.config.integrations'
@@ -15,7 +16,8 @@ export default defineConfig({
     inlineStylesheets: 'always'
   },
   markdown: {
-    processor: unified({ rehypePlugins: [rehypeDeviceFrames] })
+    syntaxHighlight: { type: 'shiki', excludeLangs: ['math', 'mermaid'] },
+    processor: unified({ rehypePlugins: [rehypeMermaid, rehypeDeviceFrames] })
   },
   integrations: integrations,
   vite: vite

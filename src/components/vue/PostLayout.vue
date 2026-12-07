@@ -488,6 +488,24 @@ p {
   background: none;
   font-size: inherit;
 }
+.post-prose pre.mermaid {
+  font-family: var(--mono);
+  color: var(--mute);
+  white-space: pre;
+}
+.post-prose .mermaid-diagram {
+  margin-right: 0;
+  margin-left: 0;
+  padding: 20px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: rgb(0 0 0 / 0.3);
+}
+.post-prose .mermaid-diagram svg {
+  display: block;
+  height: auto;
+  margin: 0 auto;
+}
 .post-prose table {
   display: block;
   width: 100%;
