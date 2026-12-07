@@ -6,6 +6,9 @@ categories: ['ci', 'github-actions', 'performance', 'devex']
 
 date: 'Dec 07 2026'
 dateUpdate: ''
+
+heroImage: '/static/uploads/blog/pt-br/o-lint-que-segurava-os-testes/cover.webp'
+heroAltImage: 'Gráfico de linha do tempo do CI em preto e branco: a barra do checks é longa e os jobs de teste têm um trecho listrado, parados em Wait for the checks, antes de rodar'
 ---
 
 O [Azion Console Kit](https://github.com/aziontech/azion-console-kit) é o console web da Azion: uma SPA em Vue 3 com algumas milhares de suítes de teste. Todo pull request passa por um workflow chamado `Pre-merge`, que roda lint, build e três baterias de teste divididas em shards: unitários (3 shards), de browser (4 shards) e blackbox com Playwright (3 shards).
