@@ -6,13 +6,16 @@ categories: ['ci', 'github-actions', 'performance', 'devex']
 
 date: 'Dec 07 2026'
 dateUpdate: ''
+
+heroImage: '/static/uploads/blog/pt-br/o-lint-que-segurava-os-testes/cover.webp'
+heroAltImage: 'Gráfico de linha do tempo do CI em preto e branco: a barra do checks é longa e os jobs de teste têm um trecho listrado, parados em Wait for the checks, antes de rodar'
 ---
 
-O [Azion Console Kit](https://github.com/aziontech/azion-console-kit) é o console web da Azion: uma SPA em Vue 3 com algumas milhares de suítes de teste. Todo pull request passa por um workflow chamado `Pre-merge`, que roda lint, build e três baterias de teste divididas em shards: unitários (3 shards), de browser (4 shards) e blackbox com Playwright (3 shards).
+O Azion Console Kit é o código por trás do [console web da Azion](https://console.azion.com/), mantido em um repositório privado: uma SPA em Vue 3 com algumas milhares de suítes de teste. Todo pull request passa por um workflow chamado `Pre-merge`, que roda lint, build e três baterias de teste divididas em shards: unitários (3 shards), de browser (4 shards) e blackbox com Playwright (3 shards).
 
 Em um run bom, ele levava uns 12 minutos. Em um run ruim, 18. E run ruim não era raro: dos 37 PRs que analisei, 26 precisaram de pelo menos uma re-execução para ficar verdes.
 
-Este post conta o que mudou no PR [#4336](https://github.com/aziontech/azion-console-kit/pull/4336). Nenhum teste foi apagado, pulado ou acelerado. Só mudei **o que espera o quê**.
+Este post conta o que mudou em um único PR nesse workflow (o #4336, no repositório privado, por isso sem link). Nenhum teste foi apagado, pulado ou acelerado. Só mudei **o que espera o quê**.
 
 ## O ponto de partida: olhar o caminho crítico, não o job mais lento
 
@@ -204,9 +207,11 @@ Medi antes e depois com os runs reais: 37 PRs antes da mudança, e 6 PRs (14 exe
 | Run completo verde (mediana)         | **9,4 min**    | **5,9 min**                  |
 | Re-execução só dos jobs que falharam | 6,3 min        | 4,8 min                      |
 
-São uns 3,5 min a menos por execução. Pela análise de antes, cerca de 1 min disso vem diretamente do #4336: o gate sem install e o fim da espera pelo `checks`. O resto vem dos testes rodando mais rápido. Os runs novos são de 3 e 4 de dezembro, e o padrão se repete nos dois dias.
+São uns 3,5 min a menos por execução. Pela análise de antes, cerca de 1 min disso vem diretamente dessa mudança: o gate sem install e o fim da espera pelo `checks`. O resto vem dos testes rodando mais rápido. Os runs novos são de 3 e 4 de dezembro, e o padrão se repete nos dois dias.
 
 ### Por PR (do último push até ficar verde)
+
+Os números são os dos PRs no repositório privado.
 
 | PR    | Pushes | Re-execuções | Último push até verde |
 | ----- | ------ | ------------ | --------------------- |
