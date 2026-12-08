@@ -1,7 +1,7 @@
 ---
-title: 'O lint que segurava os testes: tirando esperas do caminho crítico do CI'
+title: 'O lint que segurava os testes: esperas no CI'
 meta_robots: 'index, follow'
-meta_description: 'Os testes esperavam o lint, o último job reinstalava 153 MB de dependências para rodar um script de Node puro e um relatório que nunca bloqueava ficava no caminho. Uma análise do caminho crítico do CI do Azion Console Kit.'
+meta_description: 'Os testes esperavam o lint por até 6 min e o último job instalava 153 MB à toa. Como tirei essas esperas do caminho crítico do CI sem mexer em nenhum teste.'
 categories: ['ci', 'github-actions', 'performance', 'devex']
 
 date: 'Dec 07 2026'
@@ -11,9 +11,9 @@ heroImage: '/static/uploads/blog/pt-br/o-lint-que-segurava-os-testes/cover.webp'
 heroAltImage: 'Gráfico de linha do tempo do CI em preto e branco: a barra do checks é longa e os jobs de teste têm um trecho listrado, parados em Wait for the checks, antes de rodar'
 ---
 
-O Azion Console Kit é o código por trás do [console web da Azion](https://console.azion.com/), mantido em um repositório privado: uma SPA em Vue 3 com algumas milhares de suítes de teste. Todo pull request passa por um workflow chamado `Pre-merge`, que roda lint, build e três baterias de teste divididas em shards: unitários (3 shards), de browser (4 shards) e blackbox com Playwright (3 shards).
+O Azion Console Kit é o código por trás do [console web da Azion](https://console.azion.com/), mantido em um repositório privado: uma SPA em Vue 3 com algumas milhares de suítes de teste. Todo pull request passa por um workflow chamado `Pre-merge`. Ele começa com o `release-scope`, um job rápido que olha o que o PR mudou e decide quais suítes rodar (se não consegue decidir, cai para a suíte completa). Depois vêm lint, build e três baterias de teste divididas em shards: unitários (3 shards), de browser (4 shards) e blackbox com Playwright (3 shards).
 
-Em um run bom, ele levava uns 12 minutos. Em um run ruim, 18. E run ruim não era raro: dos 37 PRs que analisei, 26 precisaram de pelo menos uma re-execução para ficar verdes.
+Um run verde levava uma mediana de 9,4 minutos. Mas, do último push até o PR ficar verde, a mediana era de 17,9 minutos, porque 26 dos 37 PRs que analisei precisaram de pelo menos uma re-execução. Cada espera desnecessária dentro do run era paga de novo a cada tentativa.
 
 Este post conta o que mudou em um único PR nesse workflow (o #4336, no repositório privado, por isso sem link). Nenhum teste foi apagado, pulado ou acelerado. Só mudei **o que espera o quê**.
 
@@ -21,7 +21,7 @@ Este post conta o que mudou em um único PR nesse workflow (o #4336, no reposit�
 
 A primeira reação quando um CI demora é olhar o job mais lento e tentar deixá-lo mais rápido. Mas o tempo total de um workflow não é a soma dos jobs, nem o job mais lento. É o **caminho crítico**: a maior cadeia de dependências do início ao fim.
 
-Peguei os timings de seis runs recentes, job a job e step a step, e montei a linha do tempo de cada um. Um padrão apareceu logo no run mais lento:
+Peguei os timings de seis runs recentes, job a job e step a step, e montei a linha do tempo de cada um. Um padrão apareceu logo no run mais lento, que é o que os diagramas a seguir representam:
 
 - o job `checks` (Prettier, ESLint, lint de arquitetura e afins) levou **437 s**, por causa de uma instalação fria de dependências no host (uns 200 s) e de lint sem cache;
 - enquanto isso, os **dez jobs de teste já tinham instalado tudo e estavam parados**, num step chamado `Wait for the checks`, de **300 a 370 s**;
@@ -56,11 +56,11 @@ As setas pontilhadas são o detalhe que importa. No YAML, os jobs de teste depen
 
 A ideia fazia sentido: se o lint falhou, não vale gastar runner rodando dez shards de teste. O custo é que, quando o lint demorava, tudo demorava junto.
 
-Em linha do tempo (esquema, fora de escala):
+Em linha do tempo, com os tempos desse run (é um esquema, com os blocos de teste e do gate arredondados). Somando tudo, o run fecha em cerca de 812 s, uns 13,5 minutos:
 
 ```mermaid
 gantt
-    title Run lento, antes (esquema)
+    title Run mais lento, antes (esquema: ~812 s)
     dateFormat X
     axisFormat %M:%S
     section checks
@@ -83,7 +83,7 @@ O step `Wait for the checks` saiu dos três jobs de teste. Os shards começam a 
 
 O `pre-merge-gate` continua exigindo `checks`, então um lint quebrado **continua bloqueando o merge**. O que muda é só quando os testes começam.
 
-Isso tira o `checks` do caminho crítico. Ele passa a rodar em paralelo com os testes e, como é mais curto que eles, deixa de ditar o tempo total.
+Isso tira a espera do caminho crítico. O `checks` passa a rodar em paralelo com os testes. Em um run normal, o lint é mais curto que os testes e deixa de ditar o tempo total. Neste run lento, com instalação fria, ele ainda termina por último (437 s contra uns 370 s dos testes), mas o tempo deixa de somar: no esquema, o run cai de ~812 s para ~457 s, uns 6 minutos a menos.
 
 ### 2. Um job só para cancelar quando o lint falha
 
@@ -118,23 +118,6 @@ O `pre-merge-gate` é o último job do run e só executa `scripts/ci/gate-summar
 
 Agora ele só configura um Node 24, que sobe no host do runner sem a `libatomic`, e não instala dependência nenhuma.
 
-### 4. O relatório de conformidade roda só em `main`
-
-Dentro de `checks`, um relatório lintava o `src/` inteiro para dar uma nota de arquitetura a cada módulo: 22 a 33 s. Ele nunca bloqueava, e num PR repetia a nota de `main`, porque ela só muda quando alguém corrige ou cria uma violação de nível warning.
-
-Agora roda a cada push em `main`, onde a nota é acompanhada, e continua disponível localmente com `yarn architecture:report`. O lint de arquitetura que **bloqueia**, sobre os arquivos alterados, continua rodando em todo PR.
-
-Esse item sozinho não reduz o tempo total, porque com o item 1 o `checks` já saiu do caminho crítico. Ele só libera o runner mais cedo.
-
-### 5. O script de espera fica mais robusto
-
-O script `wait-for-jobs.mjs` ainda é usado pelo job que junta a cobertura dos shards. A revisão do PR achou dois problemas nele:
-
-- o `fetch` não tinha timeout. Uma resposta travada da API do GitHub segurava a requisição pelo padrão do Node, uns cinco minutos, e podia empurrar a espera para além do timeout do job. Agora cada requisição aborta em 30 s, ou no prazo final se ele vier antes, e o abort passa pelo retry que já existia;
-- o retry cobria a requisição só até os headers. Se a conexão caísse no meio do body, o parse do JSON falhava fora do bloco de retry e o job quebrava **com todos os shards verdes**. Agora o body é lido dentro do mesmo bloco.
-
-Testei os dois casos contra a API real e contra dois servidores locais com defeito: um que trava e outro que derruba a conexão depois dos headers.
-
 ## Como ficou
 
 ```mermaid
@@ -163,20 +146,41 @@ flowchart LR
 
 ```mermaid
 gantt
-    title Run lento, depois (esquema)
+    title Run mais lento, depois (esquema: ~457 s)
     dateFormat X
     axisFormat %M:%S
     section checks
-    install frio + lint (fora do caminho crítico) :c1, 0, 437
+    install frio + lint (437 s)                   :crit, c1, 0, 437
     section testes (10 jobs)
     install                                       :t0, 0, 70
-    testes                                        :crit, t2, after t0, 300s
+    testes                                        :t2, after t0, 300s
     section gate
     setup do Node                                 :crit, g1, after c1, 10s
     resumo                                        :g2, after g1, 10s
 ```
 
-O lint lento ainda existe, mas agora corre em paralelo com os testes em vez de segurá-los.
+O lint lento ainda existe e, neste run, ainda termina por último. A diferença é que agora corre em paralelo com os testes em vez de segurá-los, e o gate fecha o run logo depois dele.
+
+## Extras menores
+
+Duas mudanças que não mexem no argumento principal, mas valem o registro.
+
+### O relatório de conformidade roda só em `main`
+
+Dentro de `checks`, um relatório lintava o `src/` inteiro para dar uma nota de arquitetura a cada módulo: 22 a 33 s. Ele nunca bloqueava, e num PR repetia a nota de `main`, porque ela só muda quando alguém corrige ou cria uma violação de nível warning.
+
+Agora roda a cada push em `main`, onde a nota é acompanhada, e continua disponível localmente com `yarn architecture:report`. O lint de arquitetura que **bloqueia**, sobre os arquivos alterados, continua rodando em todo PR.
+
+O custo é que a nota de arquitetura de um PR só aparece depois do merge. Sozinha, essa mudança pouco altera o tempo total do run: ela só libera o runner mais cedo.
+
+### O script de espera fica mais robusto
+
+O script `wait-for-jobs.mjs` ainda é usado pelo job que junta a cobertura dos shards. A revisão do PR achou dois problemas nele:
+
+- o `fetch` não tinha timeout. Uma resposta travada da API do GitHub segurava a requisição pelo padrão do Node, uns cinco minutos, e podia empurrar a espera para além do timeout do job. Agora cada requisição aborta em 30 s, ou no prazo final se ele vier antes, e o abort passa pelo retry que já existia;
+- o retry cobria a requisição só até os headers. Se a conexão caísse no meio do body, o parse do JSON falhava fora do bloco de retry e o job quebrava **com todos os shards verdes**. Agora o body é lido dentro do mesmo bloco.
+
+Testei os dois casos contra a API real e contra dois servidores locais com defeito: um que trava e outro que derruba a conexão depois dos headers.
 
 ## O que ficou de fora
 
@@ -190,7 +194,7 @@ Isso pede mudanças no setup do pool de runners, e fica para outro post.
 
 ## Lições
 
-1. **Meça o caminho crítico, não o job mais lento.** Os 6 minutos perdidos não estavam em nenhum teste. Estavam num step de espera que nem aparecia como "trabalho".
+1. **Meça o caminho crítico, não o job mais lento.** Nos runs lentos, os até 6 minutos parados não estavam em nenhum teste. Estavam num step de espera que nem aparecia como "trabalho".
 2. **Desconfie do último job.** Tudo que roda no fim, sem nada em paralelo, soma integralmente ao tempo total. Instalar 153 MB para rodar um script sem dependências era o desperdício mais barato de cortar.
 3. **Esperar é diferente de bloquear.** O gate já garantia que lint quebrado não entra. A espera só antecipava uma economia de runner, e dá para ter essa economia de outro jeito: cancelando quando o lint falha, em vez de esperar que ele passe.
 4. **Permissão de escrita vai para um job isolado.** Um token com `actions: write` não deve conviver com código do PR. Job próprio, sem checkout, em runner separado.
@@ -207,9 +211,11 @@ Medi antes e depois com os runs reais: 37 PRs antes da mudança, e 6 PRs (14 exe
 | Run completo verde (mediana)         | **9,4 min**    | **5,9 min**                  |
 | Re-execução só dos jobs que falharam | 6,3 min        | 4,8 min                      |
 
-São uns 3,5 min a menos por execução. Pela análise de antes, cerca de 1 min disso vem diretamente dessa mudança: o gate sem install e o fim da espera pelo `checks`. O resto vem dos testes rodando mais rápido. Os runs novos são de 3 e 4 de dezembro, e o padrão se repete nos dois dias.
+São uns 3,5 min a menos por execução na mediana. Dessa diferença, eu atribuo à mudança cerca de 1 min: o gate sem install, que sozinho custava de 57 a 74 s. Os outros ~2,5 min eu não consigo atribuir a ela. Nenhum teste foi alterado, e o mesmo shard varia de 2 a 2,5× de duração entre runs, então parte do ganho pode ser variação do pool de runners. O efeito da espera pesa mais na cauda: nos runs lentos, é a espera de até 6 min do esquema. Os runs novos são de 3 e 4 de dezembro, e o padrão se repete nos dois dias.
 
 ### Por PR (do último push até ficar verde)
+
+A tabela mostra 4 dos 6 PRs medidos.
 
 Os números são os dos PRs no repositório privado.
 
